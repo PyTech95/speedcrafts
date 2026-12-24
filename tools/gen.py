@@ -3,9 +3,10 @@
 
 Usage: python3 -I gen.py <data_dir> <site_dir>
 
-Reads  <data_dir>/pages.json and attachments.json (made by extract.py).
+Reads  <data_dir>/pages.json, templates.json and attachments.json (made by extract.py).
 Writes <site_dir>/public/data/p<ID>.json  (one per page: node tree + page CSS)
        <site_dir>/src/routes.json          (path -> page id, title, template)
+       <site_dir>/src/chrome.json          (the site header and footer, from the theme's builder templates)
        <site_dir>/src/fonts.json           (font families used)
 Mail recipients and other form back-end settings are never written out.
 """
@@ -23,6 +24,7 @@ UNHANDLED = {}
 ROUTES = {}
 ATT = {}
 ATT_BY_URL = {}
+IN_TEMPLATE = [False]
 ALIASES = {'/mission-vission/': '/mission-vision/', '/paver-finisher-2/': '/paver-finisher/'}
 
 
@@ -357,9 +359,9 @@ def container(css, e, s, top):
         css.add('', sel, 'overflow:' + s['overflow'])
     if not top:
         flex_item(css, sel, s)
-    if s.get('sticky') == 'top':
+    if s.get('sticky') == 'top' and not IN_TEMPLATE[0]:
         off = num(s.get('sticky_offset') or 0) or '0'
-        css.raw.append('@media(min-width:1025px){%s{position:sticky;top:%spx;align-self:flex-start}}' % (sel, int(float(off)) + 90))
+        css.raw.append('@media(min-width:1025px){%s{position:sticky;top:%spx;align-self:flex-start}}' % (sel, off))
     hide(css, sel, s)
     node = {'k': 'c', 'id': e['id']}
     if boxed:
@@ -573,6 +575,8 @@ def w_shortcode(css, sel, s, page):
         return {'kind': 'cf7'}
     if sc.startswith('[world_map'):
         return {'kind': 'map'}
+    if sc.startswith('[wpforms'):
+        return {'kind': 'wpforms'}
     if sc.startswith('<'):
         return {'kind': 'html', 'html': fix_html(sc)}
     UNHANDLED['shortcode:' + sc[:40]] = UNHANDLED.get('shortcode:' + sc[:40], 0) + 1
@@ -731,7 +735,74 @@ def w_sectiontitle(css, sel, s, page):
 
 
 def w_html(css, sel, s, page):
-    return {'html': fix_html(s.get('html', ''))}
+    h = fix_html(s.get('html', ''))
+    h = re.sub(r'<i class="[^"]*fa-copyright[^"]*">\s*</i>', '&copy;', h)
+    return {'html': h}
+
+
+def w_megamenu(css, sel, s, page):
+    return {'loc': s.get('location', '')}
+
+
+def w_navmenu(css, sel, s, page):
+    v = {'tc': s.get('toggle_color'), 'tb': s.get('toggle_background_color'), 'dc': s.get('color_dropdown_item'),
+         'db': s.get('background_color_dropdown_item'), 'dh': s.get('background_color_dropdown_item_hover'),
+         'da': s.get('background_color_dropdown_item_active')}
+    css.add('', sel + ' .nm', ';'.join('--nm-%s:%s' % (k, val) for k, val in v.items() if val))
+    typo(css, sel + ' .nm-list a', s, 'menu_typography')
+    resp(css, sel + ' .nm-toggle', s, 'toggle_size', lambda x: sz(x) and 'font-size:' + sz(x))
+    resp(css, sel + ' .nm-list a', s, 'padding_vertical_dropdown_item', lambda x: sz(x) and 'padding-block:' + sz(x))
+    return {}
+
+
+def w_icon(css, sel, s, page):
+    resp(css, sel, s, 'align', lambda v: 'text-align:' + v)
+    ic = sel + ' .icw'
+    if s.get('primary_color'):
+        css.add('', ic, 'color:' + s['primary_color'])
+    resp(css, ic, s, 'size', lambda v: sz(v) and 'font-size:' + sz(v))
+    p = {'icon': (s.get('selected_icon') or {}).get('value') or ''}
+    lk = link_of(s.get('link'))
+    if lk:
+        p['lk'] = lk
+    return p
+
+
+def w_menuselect(css, sel, s, page):
+    t = sel + ' .ms-title'
+    typo(css, t, s, 'titletypography')
+    if s.get('titlecolor'):
+        css.add('', t, 'color:' + s['titlecolor'])
+    return {'title': s.get('title', ''), 'menu': s.get('solak_menu_select', '')}
+
+
+def w_footerwidgets(css, sel, s, page):
+    if s.get('001color'):
+        css.add('', sel + ' .fw-title', 'color:' + s['001color'])
+    if s.get('002color'):
+        css.add('', sel + ' .fw-list', 'color:' + s['002color'])
+    contacts = []
+    for it in s.get('contact_lists') or []:
+        d = (it.get('desc') or '').strip()
+        if not d:
+            continue
+        m = re.search(r'class="([^"]+)"', it.get('icon') or '')
+        contacts.append({'icon': m.group(1) if m else '', 'html': fix_html(d.replace('</br>', '<br>'))})
+    return {'title': s.get('title', ''), 'contacts': contacts}
+
+
+def w_social(css, sel, s, page):
+    resp(css, sel, s, 'align', lambda v: 'text-align:' + v)
+    resp(css, sel + ' .so a', s, 'icon_size', lambda v: sz(v) and 'font-size:' + sz(v))
+    resp(css, sel + ' .so', s, 'icon_spacing', lambda v: sz(v) and 'gap:' + sz(v))
+    items = []
+    for it in s.get('social_icon_list') or []:
+        o = {'icon': (it.get('social_icon') or {}).get('value') or ''}
+        lk = link_of(it.get('link'))
+        if lk:
+            o['lk'] = lk
+        items.append(o)
+    return {'items': items, 'shape': s.get('shape', 'rounded')}
 
 
 def w_form(css, sel, s, page):
@@ -921,6 +992,8 @@ WIDGETS = {
     'testimonial-carousel': w_testimonial_carousel, 'link-in-bio': w_bio, 'eae-timeline': w_timeline,
     'solakmarquee': w_marquee, 'eae-content-switcher': w_switcher, 'media-carousel': w_media_carousel,
     'eae-filterableGallery': w_filter_gallery, 'divider': w_divider, 'solakfeatures': w_features,
+    'maxmegamenu': w_megamenu, 'nav-menu': w_navmenu, 'icon': w_icon, 'solakmenuselect': w_menuselect,
+    'solakfooterwidgets': w_footerwidgets, 'social-icons': w_social,
 }
 ALIAS = {'eae-filterableGallery': 'image-gallery'}
 
@@ -964,6 +1037,25 @@ def main(data_dir, site_dir):
         ROUTES[path] = p
     out_dir = os.path.join(site_dir, 'public', 'data')
     os.makedirs(out_dir, exist_ok=True)
+    tpl_path = os.path.join(data_dir, 'templates.json')
+    templates = json.load(open(tpl_path, encoding='utf-8')) if os.path.exists(tpl_path) else {}
+    chrome = {'headers': {}, 'footers': {}, 'header': None, 'footer': None}
+    import collections
+    use_h = collections.Counter(str((p.get('page_settings') or {}).get('solak_header_builder_option') or '') for p in pages)
+    use_f = collections.Counter(str((p.get('page_settings') or {}).get('solak_footer_builder_option') or '') for p in pages)
+    for kind, use, key in (('headers', use_h, 'header'), ('footers', use_f, 'footer')):
+        for tid, _n in use.most_common():
+            if tid and tid in templates and templates[tid]['elementor']:
+                css = Css()
+                IN_TEMPLATE[0] = True
+                tree = build(templates[tid]['elementor'], css, templates[tid])
+                IN_TEMPLATE[0] = False
+                chrome[kind][tid] = {'css': css.render(), 'tree': tree}
+                chrome[key] = tid  # the template most pages use
+                break
+    with open(os.path.join(site_dir, 'src', 'chrome.json'), 'w', encoding='utf-8') as f:
+        json.dump(chrome, f, ensure_ascii=False, separators=(',', ':'))
+    print('header template', chrome['header'], dict(use_h), '| footer template', chrome['footer'], dict(use_f))
     os.makedirs(os.path.join(site_dir, 'src'), exist_ok=True)
     routes = {}
     total = 0

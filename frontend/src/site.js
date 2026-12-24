@@ -5,8 +5,6 @@ import products from './nav-products.json';
 export const SITE = {
   name: 'Speedcrafts Pvt. Ltd.',
   short: 'Speedcrafts',
-  // Logo used in the header (300x92, on black). Replace with a file in public/ when the uploads are moved.
-  logo: 'https://customer-assets.emergentagent.com/job_preview-speedcrafts/artifacts/e14a6yen_image.png',
   logoAlt: 'Speedcrafts - Asphalt & Concrete Equipment',
   email: 'info@speedcrafts.com',
   phones: ['+91 8800293637', '+91 9811859288'],
@@ -48,4 +46,20 @@ export const NAV = [
   },
   item('/career/', 'Career'),
   item('/contact/'),
+];
+
+// The footer's "Our Products" list. The WordPress menu behind it is not part of an export,
+// so the list follows the earlier build, linked to the real product pages.
+export const FOOTER_PRODUCTS = [
+  '/asphalt-batch-mix-plant/', '/asphalt-drum-mix-plant/', '/asphalt-plant-us-specs/', '/mobile-asphalt-mixing-plant/',
+  '/mobile-hot-mix-plant/', '/inline-concrete-plant/', '/portable-concrete-plant/', '/wet-mix-macadam-plant/',
+  '/bitumen-decanter/', '/chip-spreader/', '/road-sweeper/',
+].filter((h) => routes[h]).map((h) => item(h));
+
+export const FOOTER_FORM_FIELDS = [
+  { id: 'name', type: 'text', label: 'Name', ph: 'Name', req: true, w: '50' },
+  { id: 'email', type: 'email', label: 'Email', ph: 'Email', req: true, w: '50' },
+  { id: 'phone', type: 'tel', label: 'Phone', ph: 'Phone', req: false, w: '50' },
+  { id: 'country', type: 'text', label: 'Country', ph: 'Country', req: false, w: '50' },
+  { id: 'requirement', type: 'textarea', label: 'Your Requirement', ph: 'Your Requirement', req: false, w: '100', rows: 3 },
 ];

@@ -27,18 +27,20 @@ npm run build    # production build into frontend/build/
 
 ## Updating content from WordPress
 
-1. In wp-admin: Tools → Export → Pages → Download Export File.
-2. Run (the export file itself must never be committed):
+1. In wp-admin: Tools → Export, download three files: **Pages**, **Header** and **Footer**.
+2. Run (the export files themselves must never be committed):
 
 ```bash
-python3 tools/extract.py export.xml /tmp/sc-data
+python3 tools/extract.py /tmp/sc-data pages.xml header.xml footer.xml
 python3 tools/gen.py /tmp/sc-data frontend
 cd frontend && npm run build
 ```
 
+The header and footer are the theme's own builder templates (`frontend/src/chrome.json`); each page says which template it uses.
+
 ## Things still pending
 
 - Images are loaded from the current WordPress server (`speedcrafts.com/wp-content/uploads`). Before the domain is moved, copy the `uploads` folder into `frontend/public/` and switch the addresses.
-- Header, footer and menu are rebuilt by hand: they are not part of a WordPress "Pages" export. The logo is a text placeholder until the logo file is added.
+- The menu items (main menu and the footer's "Our Products" list) are rebuilt from the page list, because WordPress menus are not part of these exports. They live in `frontend/src/site.js`.
 - Forms need `VITE_FORM_ENDPOINT` to deliver entries by email.
 - Contact details shown in the footer are in `frontend/src/site.js`.

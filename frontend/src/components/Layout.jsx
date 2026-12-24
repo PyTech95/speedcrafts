@@ -1,60 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import { A, Icon } from './ui.jsx';
-import { NAV, SITE, norm, routes } from '../site.js';
-import products from '../nav-products.json';
+import { SITE, routes } from '../site.js';
+import chrome from '../chrome.json';
+import Tree from '../elementor/Render.jsx';
 
-const under = (item, path) => item.href === path || (item.children || []).some((c) => under(c, path));
-
+// The header is the theme's own header template, rendered from src/chrome.json.
 export function Header() {
-  const { pathname } = useLocation();
-  const path = norm(pathname);
-  const [open, setOpen] = useState(false);
-  const [sub, setSub] = useState(null);
-  useEffect(() => { setOpen(false); setSub(null); }, [path]);
-  useEffect(() => {
-    document.body.classList.toggle('nav-open', open);
-    return () => document.body.classList.remove('nav-open');
-  }, [open]);
-
-  return (
-    <header className="hd">
-      <div className="hd-in">
-        <A href="/" className="logo" aria-label={`${SITE.name} home`}>
-          <img src={SITE.logo} alt={SITE.logoAlt} width="300" height="92" fetchpriority="high" decoding="async" />
-        </A>
-        <nav className={`nav${open ? ' open' : ''}`} aria-label="Main menu">
-          <ul>
-            {NAV.map((it, i) => (
-              <li key={it.label} className={`${it.children ? 'has-sub' : ''}${under(it, path) && (it.href !== '/' || path === '/') ? ' cur' : ''}${sub === i ? ' sub-open' : ''}`}>
-                <A href={it.href}>{it.label}</A>
-                {it.children && (
-                  <>
-                    <button type="button" className="nav-tog" aria-label={`Open ${it.label} menu`} aria-expanded={sub === i} onClick={() => setSub(sub === i ? null : i)}><Icon name="fa-chevron-down" /></button>
-                    <ul className="sub">
-                      {it.children.map((c) => (
-                        <li key={c.href} className={c.children ? 'has-sub' : ''}>
-                          <A href={c.href}>{c.label}{c.children && <Icon name="fa-chevron-right" className="sub-ar" />}</A>
-                          {c.children && (
-                            <ul className="sub sub2">
-                              {c.children.map((g) => <li key={g.href}><A href={g.href}>{g.label}</A></li>)}
-                            </ul>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <button type="button" className="burger" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>
-          <Icon name={open ? 'fa-xmark' : 'fa-bars'} />
-        </button>
-      </div>
-    </header>
-  );
+  const doc = chrome.headers[chrome.header];
+  return <header className="site-header">{doc && <Tree doc={doc} />}</header>;
 }
 
 export function PageBanner({ doc }) {
@@ -81,37 +34,10 @@ export function PageBanner({ doc }) {
   );
 }
 
+// The footer is the theme's own footer template, rendered from src/chrome.json.
 export function Footer() {
-  const prods = products.flatMap((c) => c.children).slice(0, 10);
-  return (
-    <footer className="ftr">
-      <div className="ftr-in">
-        <div className="ftr-col">
-          <h3>{SITE.name}</h3>
-          <p className="ftr-addr">{SITE.address.map((l) => <span key={l}>{l}</span>)}</p>
-          <p>{SITE.phones.map((ph) => <a key={ph} href={`tel:${ph.replace(/\s/g, '')}`}><Icon name="fa-phone" />{ph}</a>)}</p>
-          <p><a href={`mailto:${SITE.email}`}><Icon name="fa-envelope" />{SITE.email}</a></p>
-        </div>
-        <div className="ftr-col">
-          <h3>Quick Links</h3>
-          <ul>
-            {['/about-us/', '/company-profile/', '/products/', '/product-gallery/', '/exhibitions/', '/news-events/', '/career/', '/contact/'].filter((h) => routes[h]).map((h) => <li key={h}><A href={h}>{routes[h].title}</A></li>)}
-          </ul>
-        </div>
-        <div className="ftr-col">
-          <h3>Products</h3>
-          <ul>{prods.map((p) => <li key={p.href}><A href={p.href}>{p.label}</A></li>)}</ul>
-        </div>
-        <div className="ftr-col">
-          <h3>Business</h3>
-          <ul>
-            {['/dealership/', '/joint-venture-collaboration/', '/important-information-for-buyers/', '/important-information-for-competitors/', '/countries-served/', '/videos/'].filter((h) => routes[h]).map((h) => <li key={h}><A href={h}>{routes[h].title}</A></li>)}
-          </ul>
-        </div>
-      </div>
-      <div className="ftr-bar">© {new Date().getFullYear()} {SITE.name} All rights reserved.</div>
-    </footer>
-  );
+  const doc = chrome.footers[chrome.footer];
+  return <footer className="site-footer">{doc && <Tree doc={doc} />}</footer>;
 }
 
 export function FloatingButtons() {

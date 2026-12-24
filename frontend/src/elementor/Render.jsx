@@ -3,6 +3,8 @@ import { A, Html, Icon, Img } from '../components/ui.jsx';
 import { useLightbox } from '../components/Lightbox.jsx';
 import Slider from '../components/Slider.jsx';
 import EnquiryForm from '../components/EnquiryForm.jsx';
+import { MegaMenu, NavMenu, IconW, MenuSelect, FooterWidgets, SocialIcons } from '../components/Chrome.jsx';
+import { FOOTER_FORM_FIELDS } from '../site.js';
 
 /* Renders the page tree made by tools/gen.py: containers ("c") and widgets ("w"). */
 
@@ -82,6 +84,7 @@ function Button({ p }) {
 
 function Shortcode({ p }) {
   if (p.kind === 'html') return <Html className="sc-html" html={p.html} />;
+  if (p.kind === 'wpforms') return <EnquiryForm name="Enquiry" fields={FOOTER_FORM_FIELDS} btn="Submit" />;
   if (p.kind === 'cf7') {
     return (
       <div className="side-form">
@@ -356,6 +359,8 @@ const W = {
   html: ({ p }) => <Html className="raw" html={p.html} />, form: FormW, testimonial: Testimonial,
   'testimonial-carousel': Testimonial, 'link-in-bio': Bio, 'eae-timeline': Timeline, solakmarquee: Marquee,
   'eae-content-switcher': Switcher, 'media-carousel': MediaCarousel, divider: () => <span className="dv" />, solakfeatures: Features,
+  maxmegamenu: MegaMenu, 'nav-menu': NavMenu, icon: IconW, solakmenuselect: MenuSelect, solakfooterwidgets: FooterWidgets,
+  'social-icons': SocialIcons,
 };
 
 export function Node({ n, first }) {

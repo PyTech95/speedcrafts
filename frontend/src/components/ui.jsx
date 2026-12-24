@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 import {
   faPhoneVolume, faMobileScreenButton, faEnvelopesBulk, faRocket, faSquareFull, faPlus, faMinus, faChevronLeft,
   faChevronRight, faChevronDown, faDownload, faFilePdf, faBars, faXmark, faPhone, faEnvelope, faLocationDot,
-  faStar, faPlay, faArrowUp,
+  faStar, faPlay, faArrowUp, faAngleRight,
 } from '@fortawesome/free-solid-svg-icons';
 import { faEye, faHandshake, faCircleCheck } from '@fortawesome/free-regular-svg-icons';
-import { faWhatsapp, faFacebookF, faYoutube, faLinkedinIn } from '@fortawesome/free-brands-svg-icons';
+import { faWhatsapp, faFacebookF, faFacebook, faYoutube, faLinkedinIn, faLinkedin, faTwitter, faXTwitter, faInstagram } from '@fortawesome/free-brands-svg-icons';
 import { prefetch } from '../data.js';
 import { routes, norm } from '../site.js';
 
@@ -17,7 +17,8 @@ const ICONS = {
   'fa-bars': faBars, 'fa-xmark': faXmark, 'fa-phone': faPhone, 'fa-envelope': faEnvelope, 'fa-location-dot': faLocationDot,
   'fa-star': faStar, 'fa-play': faPlay, 'fa-arrow-up': faArrowUp, 'fa-eye': faEye, 'fa-handshake': faHandshake,
   'fa-circle-check': faCircleCheck, 'fa-whatsapp': faWhatsapp, 'fa-facebook-f': faFacebookF, 'fa-youtube': faYoutube,
-  'fa-linkedin-in': faLinkedinIn,
+  'fa-linkedin-in': faLinkedinIn, 'fa-facebook': faFacebook, 'fa-linkedin': faLinkedin, 'fa-twitter': faTwitter,
+  'fa-x-twitter': faXTwitter, 'fa-instagram': faInstagram, 'fa-map-marker-alt': faLocationDot, 'fa-angle-right': faAngleRight,
 };
 
 // name: a Font Awesome class string such as "fas fa-rocket"

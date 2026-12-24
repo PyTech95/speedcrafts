@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Extract pages and attachments from a WordPress WXR export into JSON.
-Usage: python3 -I extract.py <export.xml> <out_dir>
-Only pages and attachments are read. Comments, authors and other records are skipped.
+"""Extract pages, header/footer templates and attachments from WordPress WXR exports into JSON.
+Usage: python3 -I extract.py <out_dir> <export.xml> [more-exports.xml ...]
+       (the old order "<export.xml> <out_dir>" still works)
+Reads pages, the theme's header/footer builder templates and attachments.
+Comments, authors and other records are skipped.
 """
 import sys
 import os
@@ -78,70 +80,90 @@ def att_meta(meta):
     return d.get("width"), d.get("height"), sizes
 
 
-def main(path, out_dir):
+TEMPLATE_TYPES = ("solak_header", "solak_footerbuild")
+
+
+def main(out_dir, paths):
     os.makedirs(out_dir, exist_ok=True)
     pages = []
     atts = {}
     site = {}
-    for _ev, el in ET.iterparse(path, events=("end",)):
-        if el.tag == "channel":
-            continue
-        if el.tag in ("title", "link", "description", "language") and not site.get(el.tag) and el.text:
-            # first occurrences belong to the channel header
-            site[el.tag] = el.text
-        if el.tag != "item":
-            continue
-        ptype = t(el, "wp:post_type")
-        metas = {}
-        for pm in el.findall("wp:postmeta", NS):
-            metas[t(pm, "wp:meta_key")] = t(pm, "wp:meta_value")
-        if ptype == "attachment":
-            w, h, sizes = att_meta(metas.get("_wp_attachment_metadata"))
-            atts[t(el, "wp:post_id")] = {
-                "url": t(el, "wp:attachment_url"),
-                "title": t(el, "title"),
-                "alt": metas.get("_wp_attachment_image_alt", ""),
-                "caption": t(el, "excerpt:encoded"),
-                "parent": t(el, "wp:post_parent"),
-                "w": w,
-                "h": h,
-                "sizes": sizes,
-            }
-        elif ptype == "page" and t(el, "wp:status") == "publish":
-            raw = metas.get("_elementor_data", "")
-            try:
-                data = json.loads(raw) if raw else []
-            except Exception as e:  # noqa
-                data = []
-                print("bad elementor json", t(el, "wp:post_id"), e, file=sys.stderr)
-            try:
-                psettings = json.loads(metas.get("_elementor_page_settings", "") or "null")
-            except Exception:
-                psettings = metas.get("_elementor_page_settings", "")
-            pages.append({
-                "id": int(t(el, "wp:post_id")),
-                "title": t(el, "title"),
-                "slug": t(el, "wp:post_name"),
-                "parent": int(t(el, "wp:post_parent") or 0),
-                "link": t(el, "link"),
-                "menu_order": int(t(el, "wp:menu_order") or 0),
-                "template": metas.get("_wp_page_template", ""),
-                "edit_mode": metas.get("_elementor_edit_mode", ""),
-                "content": t(el, "content:encoded"),
-                "excerpt": t(el, "excerpt:encoded"),
-                "elementor": data,
-                "page_settings": psettings,
-                "meta": {k: v for k, v in metas.items() if k.startswith("_solak") or k.startswith("_yoast") or k.startswith("rank_math") or k in ("_thumbnail_id",)},
-            })
-        el.clear()
-    with open(os.path.join(out_dir, "pages.json"), "w", encoding="utf-8") as f:
-        json.dump(pages, f, ensure_ascii=False)
-    with open(os.path.join(out_dir, "attachments.json"), "w", encoding="utf-8") as f:
-        json.dump(atts, f, ensure_ascii=False)
-    with open(os.path.join(out_dir, "site.json"), "w", encoding="utf-8") as f:
-        json.dump(site, f, ensure_ascii=False)
-    print("pages", len(pages), "attachments", len(atts), "site", site)
+    templates = {}
+    for path in paths:
+        for _ev, el in ET.iterparse(path, events=("end",)):
+            if el.tag == "channel":
+                continue
+            if el.tag in ("title", "link", "description", "language") and not site.get(el.tag) and el.text:
+                # first occurrences belong to the channel header
+                site[el.tag] = el.text
+            if el.tag != "item":
+                continue
+            ptype = t(el, "wp:post_type")
+            metas = {}
+            for pm in el.findall("wp:postmeta", NS):
+                metas[t(pm, "wp:meta_key")] = t(pm, "wp:meta_value")
+            if ptype == "attachment":
+                w, h, sizes = att_meta(metas.get("_wp_attachment_metadata"))
+                atts[t(el, "wp:post_id")] = {
+                    "url": t(el, "wp:attachment_url"),
+                    "title": t(el, "title"),
+                    "alt": metas.get("_wp_attachment_image_alt", ""),
+                    "caption": t(el, "excerpt:encoded"),
+                    "parent": t(el, "wp:post_parent"),
+                    "w": w,
+                    "h": h,
+                    "sizes": sizes,
+                }
+            elif ptype in TEMPLATE_TYPES and t(el, "wp:status") == "publish":
+                raw = metas.get("_elementor_data", "")
+                try:
+                    data = json.loads(raw) if raw else []
+                except Exception as e:  # noqa
+                    data = []
+                    print("bad elementor json", t(el, "wp:post_id"), e, file=sys.stderr)
+                templates[t(el, "wp:post_id")] = {
+                    "id": int(t(el, "wp:post_id")),
+                    "type": ptype,
+                    "title": t(el, "title"),
+                    "content": t(el, "content:encoded"),
+                    "elementor": data,
+                }
+            elif ptype == "page" and t(el, "wp:status") == "publish":
+                raw = metas.get("_elementor_data", "")
+                try:
+                    data = json.loads(raw) if raw else []
+                except Exception as e:  # noqa
+                    data = []
+                    print("bad elementor json", t(el, "wp:post_id"), e, file=sys.stderr)
+                ps_raw = metas.get("_elementor_page_settings", "")
+                try:
+                    psettings = php_unserialize(ps_raw) if ps_raw.startswith("a:") else json.loads(ps_raw or "null")
+                except Exception:
+                    psettings = None
+                pages.append({
+                    "id": int(t(el, "wp:post_id")),
+                    "title": t(el, "title"),
+                    "slug": t(el, "wp:post_name"),
+                    "parent": int(t(el, "wp:post_parent") or 0),
+                    "link": t(el, "link"),
+                    "menu_order": int(t(el, "wp:menu_order") or 0),
+                    "template": metas.get("_wp_page_template", ""),
+                    "edit_mode": metas.get("_elementor_edit_mode", ""),
+                    "content": t(el, "content:encoded"),
+                    "excerpt": t(el, "excerpt:encoded"),
+                    "elementor": data,
+                    "page_settings": psettings if isinstance(psettings, dict) else {},
+                    "meta": {k: v for k, v in metas.items() if k.startswith("_solak") or k.startswith("_yoast") or k.startswith("rank_math") or k in ("_thumbnail_id",)},
+                })
+            el.clear()
+    for name, obj in (("pages.json", pages), ("attachments.json", atts), ("site.json", site), ("templates.json", templates)):
+        with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
+            json.dump(obj, f, ensure_ascii=False)
+    print("pages", len(pages), "templates", len(templates), "attachments", len(atts), "site", site)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    args = sys.argv[1:]
+    if len(args) == 2 and args[0].lower().endswith(".xml"):
+        args = [args[1], args[0]]
+    main(args[0], args[1:])
