@@ -1065,6 +1065,9 @@ def main(data_dir, site_dir):
         title = htmlmod.unescape(p['title']).strip()
         doc = {'id': p['id'], 'path': p['path'], 'title': title, 'tpl': p['template'] or 'default',
                'css': css.render(), 'tree': tree}
+        # the theme's own per-page switch for the title banner: "2" turns it off (only Home does)
+        if (p.get('meta') or {}).get('_solak_page_breadcrumb_area', '1') != '2':
+            doc['bn'] = 1
         if not tree and p.get('content', '').strip():
             body = re.sub(r'\[[a-zA-Z_][^\]]*\]', '', p['content']).strip()
             if body:

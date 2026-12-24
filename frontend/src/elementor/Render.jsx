@@ -225,7 +225,8 @@ function SolakImage({ p }) {
   return (
     <div className={`simg simg-${p.style}`}>
       {p.img && <Img img={p.img} />}
-      {(p.title || p.desc) && <div className="simg-badge"><strong>{p.title}</strong><span>{p.desc}</span></div>}
+      {/* layout 4 shows the picture alone; its number/label fields are unused leftovers */}
+      {p.style !== '4' && (p.title || p.desc) && <div className="simg-badge"><strong>{p.title}</strong><span>{p.desc}</span></div>}
     </div>
   );
 }

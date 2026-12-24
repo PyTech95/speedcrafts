@@ -65,7 +65,7 @@ function Page() {
   const full = shown.tpl === 'elementor_header_footer' || shown.tpl === 'elementor_canvas';
   return (
     <div className={`page-content tpl-${shown.tpl}`} onClick={onClick}>
-      {!full && <PageBanner doc={shown} />}
+      {shown.bn ? <PageBanner doc={shown} /> : null}
       <div className={full ? 'pc-full' : 'pc-boxed'}><Tree doc={shown} /></div>
     </div>
   );
