@@ -253,7 +253,7 @@ textarea.ff{resize:vertical}
   .tl-item .tl-card{grid-column:2;grid-row:2}
 }
 .mq{overflow:hidden;background:#101010;padding:12px 0}
-.mq-track{display:flex;width:max-content;animation:mq 28s linear infinite}
+.mq-track{display:flex;width:max-content;animation:mq 56s linear infinite}
 .mq-row{display:flex;flex:none}
 .mq-item{display:inline-flex;align-items:center;gap:16px;padding:0 22px;color:#fff;font-size:22px;white-space:nowrap;text-transform:uppercase}
 .mq-item .ic{color:var(--brand);font-size:.8em}
