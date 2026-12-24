@@ -1,0 +1,770 @@
+{
+"/": {
+"id": 21,
+"title": "Speedcrafts",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/contact/": {
+"id": 28,
+"title": "Contact Us",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/asphalt-batch-mix-plant/": {
+"id": 512,
+"title": "Asphalt Batch Mix Plant",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/about-us/": {
+"id": 3204,
+"title": "About Us",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/dealership/": {
+"id": 3555,
+"title": "Dealership",
+"tpl": "default",
+"parent": 0
+},
+"/joint-venture-collaboration/": {
+"id": 3595,
+"title": "Joint Venture / Collaboration",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/important-information-for-buyers/": {
+"id": 3640,
+"title": "Important Information For Buyers",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/board-of-directors/": {
+"id": 3665,
+"title": "Board of Directors",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/important-information-for-competitors/": {
+"id": 3713,
+"title": "Important Information For Competitors",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/chairmans-message/": {
+"id": 4124,
+"title": "Chairman’s Message",
+"tpl": "default",
+"parent": 0
+},
+"/product-gallery/": {
+"id": 4179,
+"title": "Product Gallery",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/infrastructure/": {
+"id": 4277,
+"title": "Infrastructure",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/mission-vision/": {
+"id": 4332,
+"title": "Mission, Vision & Values",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/quality-policy/": {
+"id": 4375,
+"title": "Quality Policy",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/news-events/": {
+"id": 4392,
+"title": "News & Events",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/videos/": {
+"id": 4442,
+"title": "Videos",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/despatch/": {
+"id": 4444,
+"title": "Despatch",
+"tpl": "default",
+"parent": 0
+},
+"/clients-visit/": {
+"id": 4446,
+"title": "Clients Visit",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/products/": {
+"id": 4593,
+"title": "Products",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/products/asphalt-mixing-plant/": {
+"id": 4966,
+"title": "Asphalt Mixing Plant",
+"tpl": "elementor_header_footer",
+"parent": 4593
+},
+"/products/concrete-mixing-plant-equipment/": {
+"id": 4981,
+"title": "Concrete Mixing Plant & Equipment",
+"tpl": "elementor_header_footer",
+"parent": 4593
+},
+"/products/other-construction-equipment/": {
+"id": 4996,
+"title": "Other Construction Equipment",
+"tpl": "elementor_header_footer",
+"parent": 4593
+},
+"/inline-concrete-plant-gallery/": {
+"id": 5455,
+"title": "Inline Concrete Plant Gallery",
+"tpl": "default",
+"parent": 0
+},
+"/compact-concrete-plant-gallery/": {
+"id": 5473,
+"title": "Compact Concrete Plant Gallery",
+"tpl": "default",
+"parent": 0
+},
+"/mobile-asphalt-mixing-plant-gallery/": {
+"id": 5481,
+"title": "Mobile Asphalt Mixing Plant Gallery",
+"tpl": "default",
+"parent": 0
+},
+"/containerised-concrete-plant-gallery/": {
+"id": 5494,
+"title": "Containerised Concrete Plant Gallery",
+"tpl": "default",
+"parent": 0
+},
+"/mobile-concrete-plant-gallery/": {
+"id": 5525,
+"title": "Mobile Concrete Plant Gallery",
+"tpl": "default",
+"parent": 0
+},
+"/concrete-conveyor-gallery/": {
+"id": 5538,
+"title": "Concrete Conveyor Gallery",
+"tpl": "default",
+"parent": 0
+},
+"/paver-finisher/": {
+"id": 5575,
+"title": "Paver Finisher",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/product-gallery/bitumen-pressure-distributor-gallery/": {
+"id": 5608,
+"title": "Bitumen Pressure Distributor",
+"tpl": "default",
+"parent": 4179
+},
+"/wet-mix-macadam-plant-gallery/": {
+"id": 5635,
+"title": "Wet Mix Macadam Plant Gallery",
+"tpl": "default",
+"parent": 0
+},
+"/chip-spreader-gallary/": {
+"id": 5652,
+"title": "Chip Spreader Gallary",
+"tpl": "default",
+"parent": 0
+},
+"/uganda-ms-hanifah-ms-grace-2-old/": {
+"id": 5728,
+"title": "Uganda - Ms. Hanifah & Ms. Grace",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/uganda-ms-hanifah-ms-grace/": {
+"id": 5772,
+"title": "Uganda - Ms. Hanifah & Ms. Grace",
+"tpl": "default",
+"parent": 0
+},
+"/congo-mr-moise-mukepe/": {
+"id": 5872,
+"title": "Congo - Mr. Moise Muképe",
+"tpl": "default",
+"parent": 0
+},
+"/clients-visit/algeria-mr-ahmed-mr-kamel/": {
+"id": 6094,
+"title": "Algeria - Mr. Ahmed & Mr. Kamel",
+"tpl": "default",
+"parent": 4446
+},
+"/clients-visit/australia-mr-neil-milne/": {
+"id": 6169,
+"title": "Australia - Mr. Neil Milne",
+"tpl": "default",
+"parent": 4446
+},
+"/clients-visit/bangladesh-mr-sahadul-islam/": {
+"id": 6228,
+"title": "Bangladesh - Mr. Sahadul Islam",
+"tpl": "default",
+"parent": 4446
+},
+"/asphalt-drum-mix-plant/": {
+"id": 9840,
+"title": "Asphalt Drum Mix Plant",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/bitumen-decanter/": {
+"id": 10146,
+"title": "Bitumen Decanter",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/clients-visit/cambodia-mr-sangleng-mr-angmeng-mr-meng-huat/": {
+"id": 6284,
+"title": "Cambodia - Mr. Sangleng, Mr. Angmeng, Mr. Meng Huat",
+"tpl": "default",
+"parent": 4446
+},
+"/clients-visit/cameron-mr-bertin/": {
+"id": 6351,
+"title": "Cameroon - Mr. Bertin",
+"tpl": "default",
+"parent": 4446
+},
+"/clients-visit/cameroon-mr-robert-mr-berton/": {
+"id": 6423,
+"title": "Cameroon - Mr. Robert & Mr. Berton",
+"tpl": "default",
+"parent": 4446
+},
+"/clients-visit/indonesia-mr-edward-mr-irwanto/": {
+"id": 6481,
+"title": "Indonesia - Mr. Edward, Mr. Irwanto",
+"tpl": "default",
+"parent": 4446
+},
+"/clients-visit/kenya-mr-henry-mr-collins-mr-joshua/": {
+"id": 6554,
+"title": "Kenya - Mr. Henry, Mr. Collins & Mr. Joshua",
+"tpl": "default",
+"parent": 4446
+},
+"/clients-visit/kenya-mr-chebon-mr-mashru/": {
+"id": 6616,
+"title": "Kenya - Mr. Chebon & Mr. Mashru",
+"tpl": "default",
+"parent": 4446
+},
+"/clients-visit/kenya-mr-george/": {
+"id": 6657,
+"title": "Kenya - Mr. George",
+"tpl": "default",
+"parent": 4446
+},
+"/clients-visit/kenya-mr-josphat-mutech-motors/": {
+"id": 6712,
+"title": "Kenya - Mr. Josphat (Mutech Motors)",
+"tpl": "default",
+"parent": 4446
+},
+"/clients-visit/kenya-mr-khalif/": {
+"id": 6779,
+"title": "Kenya - Mr. Khalif",
+"tpl": "default",
+"parent": 4446
+},
+"/clients-visit/qatar-mr-huzefye-mr-metin-mr-shiva-mr-prashant/": {
+"id": 6850,
+"title": "Qatar - Mr. Huzefye, Mr. Metin, Mr. Shiva & Mr. Prashant",
+"tpl": "default",
+"parent": 4446
+},
+"/clients-visit/kenya-mr-mohamed-jelle/": {
+"id": 6922,
+"title": "Kenya - Mr. Mohamed Jelle",
+"tpl": "default",
+"parent": 4446
+},
+"/clients-visit/south-sudan-mr-james-mr-calvin-mr-prakash-mr-pandey/": {
+"id": 6970,
+"title": "South Sudan - Mr. James, Mr. Calvin, Mr. Prakash & Mr. Pandey",
+"tpl": "default",
+"parent": 4446
+},
+"/clients-visit/sudan-mr-ahmed/": {
+"id": 7073,
+"title": "Sudan - Mr. Ahmed",
+"tpl": "default",
+"parent": 4446
+},
+"/clients-visit/uae-mr-ali/": {
+"id": 7131,
+"title": "UAE - Mr. Ali",
+"tpl": "default",
+"parent": 4446
+},
+"/clients-visit/uae-mr-henry/": {
+"id": 7209,
+"title": "UAE - Mr. Henry",
+"tpl": "default",
+"parent": 4446
+},
+"/clients-visit/zimbabwe-mrs-silven/": {
+"id": 7247,
+"title": "Zimbabwe - Mrs. Silven",
+"tpl": "default",
+"parent": 4446
+},
+"/exhibitions/": {
+"id": 7324,
+"title": "Exhibitions",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/exhibitions/2022-buildexpo-kenya/": {
+"id": 7332,
+"title": "2022 - Buildexpo, Kenya",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/buildexpo-tanzania-2023-old/": {
+"id": 7403,
+"title": "2023 - Buildexpo, Tanzania",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/buildexpo-kenya-2023-old/": {
+"id": 7440,
+"title": "2023 - Buildexpo, Kenya",
+"tpl": "default",
+"parent": 7324
+},
+"/clients-visit/kenya-mr-chebon-mr-mashru-2-old/": {
+"id": 6777,
+"title": "Kenya - Mr. Chebon & Mr. Mashru",
+"tpl": "default",
+"parent": 4446
+},
+"/exhibitions/buildcon-uganda-2023/": {
+"id": 7497,
+"title": "2023 - Buildcon, Uganda",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2022-indusmach-tanzania/": {
+"id": 7567,
+"title": "2022 - Indusmach, Tanzania",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2022-buildcon-uganda/": {
+"id": 7739,
+"title": "2022 - Buildcon, Uganda",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2019-the-big5-construct-kenya/": {
+"id": 7813,
+"title": "2019 - The Big 5 Construct, Kenya",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2019-cambuild-cambodia/": {
+"id": 7872,
+"title": "2019 - Cambuild, Cambodia",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2019-bauma-germany/": {
+"id": 7922,
+"title": "2019 - Bauma, Germany",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2018-intermat-paris-france/": {
+"id": 7973,
+"title": "2018 - Intermat Paris, France",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2018-bauma-conexpo-india/": {
+"id": 8021,
+"title": "2018 - Bauma Conexpo, India",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2018-bauma-africa-johannesburg/": {
+"id": 8113,
+"title": "2018 - Bauma Africa, Johannesburg",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2017-intermat-asean-thailand/": {
+"id": 8209,
+"title": "2017 - Intermat ASEAN, Thailand",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2017-bhutan-construction-expo/": {
+"id": 8245,
+"title": "2017 - Bhutan Construction Expo",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2017-bangladesh-buildcon-dhaka/": {
+"id": 8283,
+"title": "2017 - Bangladesh Buildcon, Dhaka",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2016-one-build-exhibition-malaysia/": {
+"id": 8305,
+"title": "2016 - One Build Exhibition, Malaysia",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2016-bauma-germany/": {
+"id": 8328,
+"title": "2016 - Bauma, Germany",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2016-bauma-conexpo-india-gurgaon/": {
+"id": 8390,
+"title": "2016 - Bauma Conexpo India, Gurgaon",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2015-irc-indore/": {
+"id": 8463,
+"title": "2015 - IRC, Indore",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2015-intermat-paris-france/": {
+"id": 8480,
+"title": "2015 - Intermat Paris, France",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2015-excon-india/": {
+"id": 8510,
+"title": "2015 - Excon, India",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2015-conmac-guwahati/": {
+"id": 8591,
+"title": "2015 - ConMac Guwahati",
+"tpl": "default",
+"parent": 7324
+},
+"/exhibitions/2014-samoter-italy/": {
+"id": 8624,
+"title": "2014 - Samoter, Italy",
+"tpl": "default",
+"parent": 7324
+},
+"/product-gallery/asphalt-batch-mix-plant/": {
+"id": 8779,
+"title": "Asphalt Batch Mix Plant",
+"tpl": "default",
+"parent": 4179
+},
+"/product-gallery/asphalt-drum-mix-plant-international-specs/": {
+"id": 8833,
+"title": "Asphalt Drum Mix Plant (International Specs.)",
+"tpl": "default",
+"parent": 4179
+},
+"/product-gallery/asphalt-drum-mix-plant-as-per-us-specs/": {
+"id": 8882,
+"title": "Asphalt Drum Mix Plant (As per US Specs.)",
+"tpl": "default",
+"parent": 4179
+},
+"/product-gallery/mobile-asphalt-mixing-plant/": {
+"id": 8908,
+"title": "Mobile Asphalt Mixing Plant",
+"tpl": "default",
+"parent": 4179
+},
+"/product-gallery/mobile-hot-mix-plant/": {
+"id": 8936,
+"title": "Mobile Hot Mix Plant",
+"tpl": "default",
+"parent": 4179
+},
+"/product-gallery/inline-concrete-plant/": {
+"id": 8961,
+"title": "Inline Concrete Plant",
+"tpl": "default",
+"parent": 4179
+},
+"/product-gallery/compact-concrete-plant/": {
+"id": 8984,
+"title": "Compact Concrete Plant",
+"tpl": "default",
+"parent": 4179
+},
+"/product-gallery/containerised-concrete-plant/": {
+"id": 8991,
+"title": "Containerised Concrete Plant",
+"tpl": "default",
+"parent": 4179
+},
+"/product-gallery/portable-concrete-plant/": {
+"id": 9021,
+"title": "Portable Concrete Plant",
+"tpl": "default",
+"parent": 4179
+},
+"/product-gallery/mobile-concrete-plant/": {
+"id": 9049,
+"title": "Mobile Concrete Plant",
+"tpl": "default",
+"parent": 4179
+},
+"/product-gallery/concrete-conveyor/": {
+"id": 9073,
+"title": "Concrete Conveyor",
+"tpl": "default",
+"parent": 4179
+},
+"/product-gallery/road-roller-gallery/": {
+"id": 9092,
+"title": "Road Roller",
+"tpl": "default",
+"parent": 4179
+},
+"/product-gallery/paver-finisher-gallery/": {
+"id": 9125,
+"title": "Paver Finisher",
+"tpl": "default",
+"parent": 4179
+},
+"/product-gallery/road-sweeper/": {
+"id": 9134,
+"title": "Road Sweeper",
+"tpl": "default",
+"parent": 4179
+},
+"/product-gallery/chip-spreader/": {
+"id": 9158,
+"title": "Chip Spreader",
+"tpl": "default",
+"parent": 4179
+},
+"/product-gallery/bitumen-sprayer-gallery/": {
+"id": 9166,
+"title": "Bitumen Sprayer",
+"tpl": "default",
+"parent": 4179
+},
+"/product-gallery/bitumen-decanter/": {
+"id": 9173,
+"title": "Bitumen Decanter",
+"tpl": "default",
+"parent": 4179
+},
+"/product-gallery/pothole-repairing-machine/": {
+"id": 9189,
+"title": "Pothole Repairing Machine",
+"tpl": "default",
+"parent": 4179
+},
+"/product-gallery/wet-mix-macadam-plant/": {
+"id": 9236,
+"title": "Wet Mix Macadam Plant",
+"tpl": "default",
+"parent": 4179
+},
+"/exhibitions/2025-bauma-germany-munich/": {
+"id": 9331,
+"title": "2025 - Bauma Germany, Munich",
+"tpl": "default",
+"parent": 7324
+},
+"/asphalt-plant-us-specs/": {
+"id": 9917,
+"title": "Asphalt Plant (American Specs.)",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/mobile-asphalt-mixing-plant/": {
+"id": 9937,
+"title": "Mobile Asphalt Mixing Plant",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/mobile-hot-mix-plant/": {
+"id": 9953,
+"title": "Mobile Hot Mix Plant",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/inline-concrete-plant/": {
+"id": 9973,
+"title": "Inline Concrete Batching Plant",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/compact-concrete-plant/": {
+"id": 9999,
+"title": "Compact Concrete Plant",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/containerised-concrete-plant/": {
+"id": 10005,
+"title": "Containerised Concrete Plant",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/portable-concrete-plant/": {
+"id": 10018,
+"title": "Portable Concrete Plant",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/mobile-concrete-plant/": {
+"id": 10033,
+"title": "Mobile Concrete Plant",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/concrete-conveyor/": {
+"id": 10048,
+"title": "Concrete Conveyor",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/road-roller/": {
+"id": 10062,
+"title": "Road Roller",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/road-sweeper/": {
+"id": 10087,
+"title": "Road Sweeper",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/chip-spreader/": {
+"id": 10102,
+"title": "Chip Spreader",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/bitumen-pressure-distributor/": {
+"id": 10108,
+"title": "Bitumen Pressure Distributor",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/bitumen-decanter-2-old/": {
+"id": 10118,
+"title": "Bitumen Decanter",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/pothole-repairing-machine/": {
+"id": 10131,
+"title": "Pothole Repairing Machine",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/company-profile/": {
+"id": 10655,
+"title": "Company Profile",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/port-stuffing/": {
+"id": 10865,
+"title": "Port Stuffing",
+"tpl": "default",
+"parent": 0
+},
+"/founder-of-speedcrafts/": {
+"id": 12866,
+"title": "Founder",
+"tpl": "default",
+"parent": 0
+},
+"/membership-certifications/": {
+"id": 16183,
+"title": "Membership / Certifications",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/trolley-mounted-bitumen-sprayer/": {
+"id": 16199,
+"title": "Trolley Mounted Bitumen Sprayer",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/demo-web/": {
+"id": 16599,
+"title": "demo-web",
+"tpl": "default",
+"parent": 0
+},
+"/wet-mix-macadam-plant/": {
+"id": 16652,
+"title": "Wet Mix Macadam Plant",
+"tpl": "elementor_theme",
+"parent": 0
+},
+"/wishlist/": {
+"id": 16789,
+"title": "Wishlist",
+"tpl": "default",
+"parent": 0
+},
+"/product-gallery/trolley-mounted-bitumen-sprayer-gallery/": {
+"id": 16827,
+"title": "Trolley Mounted Bitumen Sprayer",
+"tpl": "default",
+"parent": 4179
+},
+"/career/": {
+"id": 16927,
+"title": "Career",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/countries-served/": {
+"id": 18142,
+"title": "Countries Served",
+"tpl": "elementor_header_footer",
+"parent": 0
+},
+"/northern-africa/": {
+"id": 18162,
+"title": "NORTHERN AFRICA",
+"tpl": "elementor_header_footer",
+"parent": 0
+}
+}

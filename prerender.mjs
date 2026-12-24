@@ -1,0 +1,60 @@
+// Writes one ready-made HTML file per page into dist/, so every address opens
+// directly (no rewrite rules needed) and search engines get real content.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const dist = path.join(root, 'dist');
+const { render, routes, SITE, pageTitle } = await import(pathToFileURL(path.join(root, 'dist-ssr', 'entry-server.js')).href);
+const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+const origin = (process.env.SITE_URL || '').replace(/\/$/, '');
+// NOINDEX=1 keeps a test copy out of search engines. Remove it when the real domain points here.
+const noindex = !!process.env.NOINDEX;
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const textOf = (n, out = []) => {
+  if (!n) return out;
+  if (Array.isArray(n)) { n.forEach((x) => textOf(x, out)); return out; }
+  if (n.p) {
+    for (const k of ['html', 'title', 'desc']) {
+      if (typeof n.p[k] === 'string') out.push(n.p[k].replace(/<[^>]+>/g, ' '));
+    }
+  }
+  if (n.ch) textOf(n.ch, out);
+  return out;
+};
+
+const page = (html, { title, desc, canonical, data }) => template
+  .replace(/<title>.*?<\/title>/, `<title>${esc(title)}</title>`)
+  .replace('<!--head-->', [
+    desc ? `<meta name="description" content="${esc(desc)}" />` : '',
+    canonical ? `<link rel="canonical" href="${esc(canonical)}" />` : '',
+    noindex ? '<meta name="robots" content="noindex, nofollow" />' : '',
+    `<meta property="og:title" content="${esc(title)}" />`,
+    desc ? `<meta property="og:description" content="${esc(desc)}" />` : '',
+    '<meta property="og:type" content="website" />',
+  ].filter(Boolean).join('\n    '))
+  .replace('<!--app-->', html)
+  .replace('<!--data-->', data ? `<script id="__PAGE__" type="application/json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>` : '');
+
+let n = 0;
+const urls = [];
+for (const [p, r] of Object.entries(routes)) {
+  const doc = JSON.parse(fs.readFileSync(path.join(dist, 'data', `p${r.id}.json`), 'utf8'));
+  const words = textOf(doc.tree).join(' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const desc = words.length > 40 ? `${words.slice(0, 155).replace(/\s+\S*$/, '')}…` : `${doc.title} – ${SITE.name}`;
+  const out = page(render(p, doc), { title: pageTitle(doc), desc, canonical: origin ? origin + p : '', data: doc });
+  const dir = path.join(dist, p);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'index.html'), out);
+  urls.push(p);
+  n += 1;
+}
+fs.writeFileSync(path.join(dist, '404.html'), page(render('/__not-found__/', null), { title: pageTitle(null), desc: '', canonical: '', data: null }));
+if (noindex) fs.writeFileSync(path.join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+if (origin && !noindex) {
+  fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${origin}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+}
+fs.rmSync(path.join(root, 'dist-ssr'), { recursive: true, force: true });
+console.log(`prerendered ${n} pages`);

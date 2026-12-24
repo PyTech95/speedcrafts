@@ -1,0 +1,96 @@
+[
+ {
+  "label": "Asphalt Mixing Plant",
+  "href": "/products/asphalt-mixing-plant/",
+  "children": [
+   {
+    "label": "Asphalt Batch Mix Plant",
+    "href": "/asphalt-batch-mix-plant/"
+   },
+   {
+    "label": "Asphalt Drum Mix Plant",
+    "href": "/asphalt-drum-mix-plant/"
+   },
+   {
+    "label": "Asphalt Plant (American Specs.)",
+    "href": "/asphalt-plant-us-specs/"
+   },
+   {
+    "label": "Mobile Asphalt Mixing Plant",
+    "href": "/mobile-asphalt-mixing-plant/"
+   },
+   {
+    "label": "Mobile Hot Mix Plant",
+    "href": "/mobile-hot-mix-plant/"
+   }
+  ]
+ },
+ {
+  "label": "Concrete Mixing Plant & Equipment",
+  "href": "/products/concrete-mixing-plant-equipment/",
+  "children": [
+   {
+    "label": "Inline Concrete Batching Plant",
+    "href": "/inline-concrete-plant/"
+   },
+   {
+    "label": "Compact Concrete Plant",
+    "href": "/compact-concrete-plant/"
+   },
+   {
+    "label": "Containerised Concrete Plant",
+    "href": "/containerised-concrete-plant/"
+   },
+   {
+    "label": "Portable Concrete Plant",
+    "href": "/portable-concrete-plant/"
+   },
+   {
+    "label": "Mobile Concrete Plant",
+    "href": "/mobile-concrete-plant/"
+   },
+   {
+    "label": "Concrete Conveyor",
+    "href": "/concrete-conveyor/"
+   }
+  ]
+ },
+ {
+  "label": "Other Construction Equipment",
+  "href": "/products/other-construction-equipment/",
+  "children": [
+   {
+    "label": "Road Roller",
+    "href": "/road-roller/"
+   },
+   {
+    "label": "Paver Finisher",
+    "href": "/paver-finisher/"
+   },
+   {
+    "label": "Road Sweeper",
+    "href": "/road-sweeper/"
+   },
+   {
+    "label": "Chip Spreader",
+    "href": "/chip-spreader/"
+   },
+   {
+    "label": "Bitumen Pressure Distributor",
+    "href": "/bitumen-pressure-distributor/"
+   },
+   {
+    "label": "Trolley Mounted Bitumen Sprayer",
+    "href": "/trolley-mounted-bitumen-sprayer/"
+   },
+   {
+    "label": "Bitumen Decanter",
+    "href": "/bitumen-decanter/"
+   },
+   {
+    "label": "Pothole Repairing Machine",
+    "href": "/pothole-repairing-machine/"
+   }
+  ]
+ }
+]
