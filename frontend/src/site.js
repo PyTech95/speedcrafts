@@ -5,6 +5,9 @@ import products from './nav-products.json';
 export const SITE = {
   name: 'Speedcrafts Pvt. Ltd.',
   short: 'Speedcrafts',
+  // Logo used in the header (300x92, on black). Replace with a file in public/ when the uploads are moved.
+  logo: 'https://customer-assets.emergentagent.com/job_preview-speedcrafts/artifacts/e14a6yen_image.png',
+  logoAlt: 'Speedcrafts - Asphalt & Concrete Equipment',
   email: 'info@speedcrafts.com',
   phones: ['+91 8800293637', '+91 9811859288'],
   whatsapp: '918800293637',

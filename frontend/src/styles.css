@@ -24,11 +24,9 @@ main{min-height:60vh;padding-top:var(--hd)}
 /* ---------- header ---------- */
 .hd{position:fixed;inset:0 0 auto 0;height:var(--hd);background:var(--dark);z-index:100;box-shadow:0 2px 14px rgba(0,0,0,.25)}
 .hd-in{max-width:1400px;height:100%;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.logo{display:flex;align-items:center;gap:10px;color:#fff;flex:none}
-.logo-mark{width:44px;height:44px;border-radius:6px;background:var(--brand);color:#000;font-weight:700;font-size:26px;display:grid;place-items:center}
-.logo-text{display:flex;flex-direction:column;line-height:1.1}
-.logo-text strong{font-size:20px;letter-spacing:1.5px}
-.logo-text em{font-style:normal;font-size:11px;letter-spacing:2px;color:var(--brand);text-transform:uppercase}
+.logo{display:flex;align-items:center;flex:none}
+.logo img{height:62px;width:auto;display:block;mix-blend-mode:screen}
+@media(max-width:560px){.logo img{height:50px}}
 .nav>ul{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:2px}
 .nav li{position:relative}
 .nav>ul>li>a{display:block;padding:9px 13px;color:#fff;font-size:15px;font-weight:500;white-space:nowrap}
@@ -89,18 +87,19 @@ main{min-height:60vh;padding-top:var(--hd)}
 .nf{text-align:center;padding:110px 20px}
 .nf h1{font-size:96px;color:var(--brand);margin:0}
 
-/* ---------- containers (same rules Elementor uses) ---------- */
-.e-con{position:relative;display:flex;flex-direction:column;gap:20px;width:100%;min-width:0;padding:10px}
-.e-con.e-boxed{gap:0}
-.e-con-inner{position:relative;display:flex;flex-direction:column;gap:20px;width:100%;max-width:var(--cw);margin:0 auto;flex:1 1 auto;min-width:0}
-.e-con.e-grid>.e-con-inner,.e-con.e-grid.e-full{display:grid}
-.e-con .e-con{flex:0 1 auto}
-.e-w{position:relative;min-width:0;max-width:100%;width:100%}
-.e-con.e-full.e-row>.e-w,.e-con.e-row>.e-con-inner>.e-w{width:auto;flex-grow:1}
-.e-con.e-grid>.e-w,.e-con.e-grid>.e-con-inner>.e-w{width:100%}
+/* ---------- containers (same rules Elementor uses) ----------
+   :where() keeps these defaults at zero weight, so the per-page rules made from
+   the page's own settings always win over them. */
+:where(.e-con){position:relative;display:flex;flex-direction:column;gap:20px;width:100%;max-width:100%;min-width:0;padding:10px;flex:0 1 auto}
+:where(.e-con.e-boxed){gap:0}
+:where(.e-con-inner){position:relative;display:flex;flex-direction:column;gap:20px;width:100%;max-width:var(--cw);margin:0 auto;flex:1 1 auto;min-width:0}
+:where(.e-con.e-grid>.e-con-inner,.e-con.e-grid.e-full){display:grid}
+:where(.e-w){position:relative;min-width:0;max-width:100%;width:100%}
+:where(.e-con.e-full.e-row>.e-w,.e-con.e-row>.e-con-inner>.e-w){width:auto;flex-grow:1}
+:where(.e-con.e-grid>.e-w,.e-con.e-grid>.e-con-inner>.e-w){width:100%}
 @media(max-width:767px){
-  .e-con{width:100%}
-  .e-con.e-full,.e-con>.e-con-inner{flex-wrap:wrap}
+  :where(.e-con){width:100%}
+  :where(.e-con.e-full,.e-con>.e-con-inner){flex-wrap:wrap}
 }
 
 /* ---------- widgets ---------- */
@@ -108,6 +107,8 @@ main{min-height:60vh;padding-top:var(--hd)}
 .te a,.ibx-desc a{color:inherit}
 .te a:hover,.ibx-desc a:hover,.h a:hover,.ib-title a:hover{color:var(--brand)}
 .te img{height:auto}
+/* wide spec tables scroll sideways on phones instead of pushing the page wider */
+@media(max-width:767px){.te{overflow-x:auto;-webkit-overflow-scrolling:touch}}
 .h{margin:0;padding:0}
 .im img{display:inline-block}
 .im figcaption{font-size:14px;margin-top:6px}
@@ -115,7 +116,7 @@ main{min-height:60vh;padding-top:var(--hd)}
 .ha-grow:hover{transform:scale(1.08)}.ha-shrink:hover{transform:scale(.92)}.ha-float:hover{transform:translateY(-8px)}
 .ib{text-align:center}
 .ib-img{display:inline-block;width:30%;margin:0 auto 15px}
-.ib-img img{width:100%}
+.ib-img img{max-width:100%;height:auto}
 .ib-title{margin:0;font-size:22px}
 .ib-desc{margin:0}
 .ib-left,.ib-right{display:flex;text-align:left;gap:15px;align-items:flex-start}
@@ -200,8 +201,10 @@ textarea.ff{resize:vertical}
 .ibx-top .ibx-fig{margin-bottom:var(--ibx-gap)}
 .ibx-left,.ibx-right{display:flex;align-items:flex-start;gap:var(--ibx-gap);text-align:left}
 .ibx-right{flex-direction:row-reverse;text-align:right}
+.ibx-content{min-width:0;overflow-wrap:anywhere}
 .ibx-title{margin:0 0 8px;font-size:22px}
 .ibx-desc{margin:0}
+.ibx-desc>:last-child,.ib-desc>:last-child{margin-bottom:0}
 .il{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .il li>*{display:flex;align-items:center}
 .il-icon{display:inline-flex;font-size:14px;flex:none}

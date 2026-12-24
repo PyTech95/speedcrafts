@@ -7,9 +7,13 @@ import EnquiryForm from '../components/EnquiryForm.jsx';
 /* Renders the page tree made by tools/gen.py: containers ("c") and widgets ("w"). */
 
 const ha = (p) => (p.ha ? ` ha-${p.ha}` : '');
+// Text that carries its own paragraphs or lists must not be wrapped in a <p>.
+const hasBlocks = (html) => /<(p|div|ul|ol|table|h[1-6]|blockquote|figure)\b/i.test(html || '');
+const textTag = (html) => (hasBlocks(html) ? 'div' : 'p');
 
 function Heading({ p }) {
-  const T = /^(h[1-6]|div|span|p)$/.test(p.tag) ? p.tag : 'h2';
+  let T = /^(h[1-6]|div|span|p)$/.test(p.tag) ? p.tag : 'h2';
+  if ((T === 'p' || T === 'span') && hasBlocks(p.html)) T = 'div';
   return p.lk ? <T className="h"><A lk={p.lk}><Html as="span" html={p.html} /></A></T> : <Html as={T} className="h" html={p.html} />;
 }
 
@@ -30,7 +34,7 @@ function ImageBox({ p }) {
       {p.img && <figure className={`ib-img${ha(p)}`}><A lk={p.lk}><Img img={p.img} /></A></figure>}
       <div className="ib-content">
         {p.title && <T className="ib-title"><A lk={p.lk}>{p.title}</A></T>}
-        {p.desc && <Html as="p" className="ib-desc" html={p.desc} />}
+        {p.desc && <Html as={textTag(p.desc)} className="ib-desc" html={p.desc} />}
       </div>
     </div>
   );
@@ -184,7 +188,7 @@ function IconBox({ p }) {
       {p.icon && <div className="ibx-fig"><A lk={p.lk} className={`ibx-icon${ha(p)}`}><Icon name={p.icon} /></A></div>}
       <div className="ibx-content">
         {p.title && <T className="ibx-title"><A lk={p.lk}>{p.title}</A></T>}
-        {p.desc && <Html as="p" className="ibx-desc" html={p.desc} />}
+        {p.desc && <Html as={textTag(p.desc)} className="ibx-desc" html={p.desc} />}
       </div>
     </div>
   );
@@ -362,7 +366,7 @@ export function Node({ n, first }) {
   }
   const C = W[n.t];
   if (!C) return null;
-  return <div className={`e-w e-${n.id} w-${n.t}`}><C p={n.p || {}} ch={n.ch} first={first} /></div>;
+  return <div className={`e-w e-${n.id} w-${n.t}`}><div className="e-wc"><C p={n.p || {}} ch={n.ch} first={first} /></div></div>;
 }
 
 export default function Tree({ doc }) {

@@ -266,8 +266,9 @@ def hide(css, sel, s):
 
 
 def widget_common(css, sel, s):
-    resp(css, sel, s, '_margin', lambda v: dims(v) and 'margin:' + dims(v))
-    resp(css, sel, s, '_padding', lambda v: dims(v) and 'padding:' + dims(v))
+    wc = sel + '>.e-wc'  # Elementor puts a widget's own margin/padding on its inner container
+    resp(css, wc, s, '_margin', lambda v: dims(v) and 'margin:' + dims(v))
+    resp(css, wc, s, '_padding', lambda v: dims(v) and 'padding:' + dims(v))
     for d in DEV:
         ew = s.get('_element_width' + d)
         if ew == 'auto':
@@ -281,11 +282,11 @@ def widget_common(css, sel, s):
     flex_item(css, sel, s)
     if s.get('_z_index') not in (None, ''):
         css.add('', sel, 'z-index:%s' % s['_z_index'])
-    background(css, sel, s, '_background')
-    border(css, sel, s, '_border')
-    resp(css, sel, s, '_border_radius', lambda v: dims(v) and 'border-radius:' + dims(v))
+    background(css, wc, s, '_background')
+    border(css, wc, s, '_border')
+    resp(css, wc, s, '_border_radius', lambda v: dims(v) and 'border-radius:' + dims(v))
     if s.get('_box_shadow_box_shadow_type') == 'yes':
-        css.add('', sel, 'box-shadow:' + (shadow(s.get('_box_shadow_box_shadow')) or '0 0 10px rgba(0,0,0,.5)'))
+        css.add('', wc, 'box-shadow:' + (shadow(s.get('_box_shadow_box_shadow')) or '0 0 10px rgba(0,0,0,.5)'))
     hide(css, sel, s)
 
 
@@ -331,6 +332,15 @@ def container(css, e, s, top):
         resp(css, inner, s, 'flex_gap', lambda v: gap(v) and 'gap:' + gap(v))
     resp(css, sel, s, 'padding', lambda v: dims(v) and 'padding:' + dims(v))
     resp(css, sel, s, 'margin', lambda v: dims(v) and 'margin:' + dims(v))
+    if True:
+        for d, mq in (('', '%s'), ('_tablet', '@media(max-width:1024px){%s}'), ('_mobile', '@media(max-width:767px){%s}')):
+            m = s.get('margin' + d)
+            if not isinstance(m, dict):
+                continue
+            u = m.get('unit') or 'px'
+            side = [num(m.get(k)) if m.get(k) not in ('', None) else '0' for k in ('left', 'right')]
+            if any(x and float(x) > 0 for x in side) and u in ('px', '%', 'em', 'rem', 'vw') and sz(s.get('width' + d), '%') in (None, '100%'):
+                css.raw.append(mq % ('%s{max-width:calc(100%% - %s%s - %s%s)}' % (sel, side[0] or '0', u, side[1] or '0', u)))
     background(css, sel, s, 'background')
     if s.get('background_overlay_background') in ('classic', 'gradient'):
         ov = sel + '::before'
@@ -964,7 +974,9 @@ def main(data_dir, site_dir):
         doc = {'id': p['id'], 'path': p['path'], 'title': title, 'tpl': p['template'] or 'default',
                'css': css.render(), 'tree': tree}
         if not tree and p.get('content', '').strip():
-            doc['html'] = fix_html(p['content'])
+            body = re.sub(r'\[[a-zA-Z_][^\]]*\]', '', p['content']).strip()
+            if body:
+                doc['html'] = fix_html(body)
         js = json.dumps(doc, ensure_ascii=False, separators=(',', ':'))
         total += len(js)
         with open(os.path.join(out_dir, 'p%d.json' % p['id']), 'w', encoding='utf-8') as f:

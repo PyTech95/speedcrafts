@@ -21,8 +21,7 @@ export function Header() {
     <header className="hd">
       <div className="hd-in">
         <A href="/" className="logo" aria-label={`${SITE.name} home`}>
-          <span className="logo-mark">S</span>
-          <span className="logo-text"><strong>SPEEDCRAFTS</strong><em>Pvt. Ltd.</em></span>
+          <img src={SITE.logo} alt={SITE.logoAlt} width="300" height="92" fetchpriority="high" decoding="async" />
         </A>
         <nav className={`nav${open ? ' open' : ''}`} aria-label="Main menu">
           <ul>
