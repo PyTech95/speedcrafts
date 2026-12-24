@@ -1,16 +1,17 @@
-// Writes one ready-made HTML file per page into dist/, so every address opens
+// Writes one ready-made HTML file per page into build/, so every address opens
 // directly (no rewrite rules needed) and search engines get real content.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const dist = path.join(root, 'dist');
+const dist = path.join(root, 'build');
 const { render, routes, SITE, pageTitle } = await import(pathToFileURL(path.join(root, 'dist-ssr', 'entry-server.js')).href);
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
-const origin = (process.env.SITE_URL || '').replace(/\/$/, '');
-// NOINDEX=1 keeps a test copy out of search engines. Remove it when the real domain points here.
-const noindex = !!process.env.NOINDEX;
+// The real site address, used for canonical links and the sitemap.
+const origin = (process.env.SITE_URL || 'https://speedcrafts.com').replace(/\/$/, '');
+// Test copies stay out of search engines. Set ALLOW_INDEX=1 once the real domain points here.
+const noindex = process.env.ALLOW_INDEX !== '1';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const textOf = (n, out = []) => {
