@@ -420,6 +420,9 @@ textarea.ff{resize:vertical}
      and the menu button at the top gives way to it */
   .site-footer{padding-bottom:var(--bn);background:#0b0b0b}
   .site-header .w-nav-menu{display:none}
+  /* ...and so does the box that held it, which otherwise pushed the call button off a 320px screen */
+  .site-header .e-con:has(>.w-nav-menu){display:none}
+  .site-header .w-icon>.e-wc{margin-right:14px}
   /* The footer's blocks each carry a different left inset in the template, tuned around the
      WordPress theme's own widget spacing. Here they share one edge, and the form uses the full width. */
   .site-footer .w-solakmenuselect>.e-wc,.site-footer .w-solakfooterwidgets>.e-wc,.site-footer .w-social-icons>.e-wc,.site-footer .w-shortcode>.e-wc{margin-left:14px;margin-right:14px;padding-left:0;padding-right:0}
