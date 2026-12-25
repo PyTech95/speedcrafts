@@ -45,10 +45,16 @@
   if (q.get('bar') === '0') form.style.display = 'none';
   var box = document.getElementById('frames');
   var info = document.getElementById('info');
+  // ax=0 keeps the frames' contents out of the page outline that checking tools read
+  if (q.get('ax') === '0') box.setAttribute('aria-hidden', 'true');
 
   function settle(win, done) {
     // pictures are fetched as they come near the screen; fetch them all, so nothing below moves later
     var doc = win.document;
+    // a phone draws no scrollbar track, so the frame must not lose width to one
+    var st = doc.createElement('style');
+    st.textContent = 'html{scrollbar-width:none;scrollbar-gutter:auto}::-webkit-scrollbar{display:none}';
+    doc.head.appendChild(st);
     var imgs = [].slice.call(doc.images);
     imgs.forEach(function (im) { im.loading = 'eager'; });
     var t0 = Date.now();
