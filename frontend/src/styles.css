@@ -76,8 +76,18 @@ main{min-height:60vh}
 .so a .ic{font-size:.5em}
 .so a:hover{opacity:.85;transform:translateY(-2px);color:#fff}
 .so-facebook{background:#3b5998!important}.so-youtube{background:#cd201f!important}.so-linkedin{background:#0077b5!important}.so-twitter{background:#1da1f2!important}.so-instagram{background:#262626!important}
+/* Footer form, laid out as in the earlier build: one field per row, 24px under the heading
+   (20px block gap + 4px here), 12px between fields, 48px-high fields, 18px above a button
+   that is only as wide as its label. */
+.fw-lead .fw-title{margin-bottom:4px}
 .site-footer .ef{--fg-col:12px;--fg-row:12px}
-.site-footer .ff{border-color:transparent}
+.site-footer .ff{border:0;border-radius:2px;padding:12px 16px;font-size:16px;line-height:24px;color:#18181b}
+.site-footer .ff::placeholder{color:#9ca3af;opacity:1}
+.site-footer .ff:focus{box-shadow:0 0 0 2px var(--brand)}
+.site-footer textarea.ff{display:block;resize:none}
+.site-footer .ef-btn{margin-top:6px}
+.site-footer .fbtn{width:auto;border:0;border-radius:2px;padding:12px 28px;font-size:16px;line-height:24px;font-weight:600}
+.site-footer .fbtn:hover{background:#e0a30a;color:#000}
 .site-footer .ef-msg{color:#fff}
 .site-footer .raw p{margin:0;text-align:center;color:#111}
 .fab{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:10px;z-index:90}

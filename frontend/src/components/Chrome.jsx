@@ -91,7 +91,7 @@ export function MenuSelect({ p }) {
 
 export function FooterWidgets({ p }) {
   return (
-    <div className="fw">
+    <div className={p.lead ? 'fw fw-lead' : 'fw'}>
       {p.title && <h3 className="fw-title">{p.title}</h3>}
       {p.contacts && p.contacts.length > 0 && (
         <ul className="fw-list">

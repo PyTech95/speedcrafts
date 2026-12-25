@@ -56,10 +56,11 @@ export const FOOTER_PRODUCTS = [
   '/bitumen-decanter/', '/chip-spreader/', '/road-sweeper/',
 ].filter((h) => routes[h]).map((h) => item(h));
 
+// Footer "Enquire Now" form: one field per row, as in the earlier build.
 export const FOOTER_FORM_FIELDS = [
-  { id: 'name', type: 'text', label: 'Name', ph: 'Name', req: true, w: '50' },
-  { id: 'email', type: 'email', label: 'Email', ph: 'Email', req: true, w: '50' },
-  { id: 'phone', type: 'tel', label: 'Phone', ph: 'Phone', req: false, w: '50' },
-  { id: 'country', type: 'text', label: 'Country', ph: 'Country', req: false, w: '50' },
+  { id: 'name', type: 'text', label: 'Name', ph: 'Name', req: true, w: '100' },
+  { id: 'email', type: 'email', label: 'Email', ph: 'Email', req: true, w: '100' },
+  { id: 'phone', type: 'tel', label: 'Phone', ph: 'Phone', req: false, w: '100' },
+  { id: 'country', type: 'text', label: 'Country', ph: 'Country', req: false, w: '100' },
   { id: 'requirement', type: 'textarea', label: 'Your Requirement', ph: 'Your Requirement', req: false, w: '100', rows: 3 },
 ];

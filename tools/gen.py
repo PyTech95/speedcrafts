@@ -106,6 +106,18 @@ class Css:
         return ''.join(out) + ''.join(self.raw)
 
 
+def set_margin_side(css, sel, side, value='0px'):
+    """Rewrite one side of every margin shorthand already recorded for a selector."""
+    i = ('top', 'right', 'bottom', 'left').index(side)
+    for dev in css.r:
+        decls = css.r[dev].get(sel) or []
+        for n, d in enumerate(decls):
+            parts = d[7:].split(' ') if d.startswith('margin:') else []
+            if len(parts) == 4:
+                parts[i] = value
+                decls[n] = 'margin:' + ' '.join(parts)
+
+
 def resp(css, sel, s, key, fn):
     for d in DEV:
         v = s.get(key + d)
@@ -1017,6 +1029,16 @@ def build(els, css, page, top=True):
                 UNHANDLED[wt] = UNHANDLED.get(wt, 0) + 1
                 continue
             node = {'k': 'w', 't': ALIAS.get(wt, wt), 'id': e['id'], 'p': fn(css, sel, s, page)}
+            if wt == 'shortcode' and isinstance(node['p'], dict) and node['p'].get('kind') == 'wpforms':
+                # In WordPress the template pulls this form up under the block before it with
+                # negative margins, which cancel the form plugin's own inner spacing. The form
+                # rendered here has no such spacing, so those two offsets are dropped and the
+                # block before it is marked, so the stylesheet can set the distance itself.
+                set_margin_side(css, sel + '>.e-wc', 'top')
+                prev = out[-1] if out else None
+                if prev and prev.get('k') == 'w' and isinstance(prev.get('p'), dict):
+                    set_margin_side(css, '.e-%s>.e-wc' % prev['id'], 'bottom')
+                    prev['p']['lead'] = 1
             if e.get('elements'):
                 node['ch'] = build(e.get('elements'), css, page, False)
             out.append(node)

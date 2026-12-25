@@ -84,7 +84,7 @@ function Button({ p }) {
 
 function Shortcode({ p }) {
   if (p.kind === 'html') return <Html className="sc-html" html={p.html} />;
-  if (p.kind === 'wpforms') return <EnquiryForm name="Enquiry" fields={FOOTER_FORM_FIELDS} btn="Submit" />;
+  if (p.kind === 'wpforms') return <EnquiryForm name="Enquiry" fields={FOOTER_FORM_FIELDS} btn="Submit" btnAlign="start" />;
   if (p.kind === 'cf7') {
     return (
       <div className="side-form">
