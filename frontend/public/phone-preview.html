@@ -87,7 +87,10 @@
   }
 
   // the first frame tells how long the page is; the rest follow from that
-  frame(0, from ? null : 0, function (win) {
+  // (wait=<ms> holds the frames back for that long after this page itself has loaded)
+  var hold = Math.min(20000, Math.max(0, parseInt(q.get('wait'), 10) || 0));
+  if (hold) { window.addEventListener('load', function () { setTimeout(start, hold); }); } else start();
+  function start() { frame(0, from ? null : 0, function (win) {
     var doc = win.document;
     var total = doc.documentElement.scrollHeight;
     var head = doc.querySelector('.site-header');
@@ -100,7 +103,8 @@
     if (from) { box.innerHTML = ''; }
     var first = from ? from : 1;
     for (var k = first; k < Math.min(count, from + max); k++) frame(k, k * step);
-  });
+    document.body.setAttribute('data-ready', '1');
+  }); }
 })();
 </script>
 </body>
