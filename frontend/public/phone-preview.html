@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone preview</title>
+<style>
+  body{margin:0;background:#2b2f36;color:#fff;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  form{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:8px 12px;background:#1b1e23}
+  form strong{font-size:15px}
+  input,select,button{font:inherit;padding:5px 8px;border-radius:6px;border:1px solid #555;background:#111;color:#fff}
+  button{background:#FDB400;border-color:#FDB400;color:#000;font-weight:600;cursor:pointer}
+  #info{color:#bbb}
+  #frames{display:flex;flex-wrap:wrap;gap:10px 12px;padding:10px 12px}
+  .fr{flex:none}
+  .fr span{display:block;font-size:12px;color:#bbb;margin:0 0 3px}
+  .fr iframe{display:block;border:0;background:#fff;border-radius:6px}
+</style>
+</head>
+<body>
+<!-- Shows one page of this site the way a phone shows it: the same page in a row of phone-sized
+     frames, each scrolled one screen further than the one before. A checking tool only. -->
+<form id="f">
+  <strong>Phone preview</strong>
+  <label>Page <input name="p" size="30" placeholder="/products/"></label>
+  <label>Width <select name="w"><option>320</option><option>360</option><option>390</option><option>414</option><option>430</option></select></label>
+  <button>Show</button>
+  <span id="info"></span>
+</form>
+<div id="frames"></div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var path = q.get('p') || '/';
+  // only pages of this site: a path that starts with one slash
+  if (path.charAt(0) !== '/' || path.charAt(1) === '/' || path.indexOf('\\') >= 0) path = '/';
+  var W = Math.min(480, Math.max(280, parseInt(q.get('w'), 10) || 360));
+  var H = Math.min(1000, Math.max(480, parseInt(q.get('h'), 10) || 740));
+  var from = Math.max(0, parseInt(q.get('from'), 10) || 0);
+  var max = Math.min(60, Math.max(1, parseInt(q.get('n'), 10) || 60));
+  var form = document.getElementById('f');
+  form.p.value = path;
+  form.w.value = String(W);
+  if (q.get('bar') === '0') form.style.display = 'none';
+  var box = document.getElementById('frames');
+  var info = document.getElementById('info');
+
+  function settle(win, done) {
+    // pictures are fetched as they come near the screen; fetch them all, so nothing below moves later
+    var doc = win.document;
+    var imgs = [].slice.call(doc.images);
+    imgs.forEach(function (im) { im.loading = 'eager'; });
+    var t0 = Date.now();
+    (function wait() {
+      var left = imgs.filter(function (im) { return !im.complete; }).length;
+      if (!left || Date.now() - t0 > 9000) setTimeout(done, 350);
+      else setTimeout(wait, 200);
+    })();
+  }
+
+  function frame(k, y, onReady) {
+    var wrap = document.createElement('div');
+    wrap.className = 'fr';
+    var label = document.createElement('span');
+    label.textContent = 'screen ' + (k + 1);
+    var fr = document.createElement('iframe');
+    fr.width = W; fr.height = H; fr.title = 'screen ' + (k + 1);
+    wrap.appendChild(label); wrap.appendChild(fr); box.appendChild(wrap);
+    fr.addEventListener('load', function () {
+      var win = fr.contentWindow;
+      setTimeout(function () {
+        settle(win, function () {
+          if (y != null) win.scrollTo({ top: y, left: 0, behavior: 'instant' });
+          if (onReady) onReady(win);
+        });
+      }, 500);
+    }, { once: true });
+    fr.src = path;
+    return fr;
+  }
+
+  // the first frame tells how long the page is; the rest follow from that
+  frame(0, from ? null : 0, function (win) {
+    var doc = win.document;
+    var total = doc.documentElement.scrollHeight;
+    var head = doc.querySelector('.site-header');
+    var bar = doc.querySelector('.bn');
+    var cover = (head ? head.offsetHeight : 0) + (bar ? bar.offsetHeight : 0);
+    var step = Math.max(200, H - cover - 6);
+    var count = Math.max(1, Math.ceil((total - H) / step) + 1);
+    info.textContent = W + ' px wide \u00b7 page ' + total + ' px long \u00b7 ' + count + ' screens';
+    document.title = 'Phone preview ' + path;
+    if (from) { box.innerHTML = ''; }
+    var first = from ? from : 1;
+    for (var k = first; k < Math.min(count, from + max); k++) frame(k, k * step);
+  });
+})();
+</script>
+</body>
+</html>
