@@ -364,22 +364,28 @@ const W = {
   'social-icons': SocialIcons,
 };
 
+// The role an element plays in the phone layout (set by tools/gen.py), as class names: "m-card m-soft".
+const role = (n) => (n.m ? ` m-${n.m}` : '') + (n.mx ? ` m-${n.mx.split(' ').join(' m-')}` : '');
+
 export function Node({ n, first }) {
   if (n.k === 'c') {
-    const kids = (n.ch || []).map((c, i) => <Node n={c} key={c.id} first={first && i === 0} />);
-    const cls = `e-con e-${n.id}${n.b ? ' e-boxed' : ' e-full'}${n.r ? ' e-row' : ''}${n.g ? ' e-grid' : ''}`;
+    // "first" marks the picture a page opens with, which is fetched ahead of the rest. A block
+    // that one kind of screen does not show is never that picture: its turn comes through the
+    // preload link the page carries for the screens that do show it (see prerender.mjs).
+    const kids = (n.ch || []).map((c, i) => <Node n={c} key={c.id} first={first && i === 0 && !c.hm && !c.hd} />);
+    const cls = `e-con e-${n.id}${n.b ? ' e-boxed' : ' e-full'}${n.r ? ' e-row' : ''}${n.g ? ' e-grid' : ''}${role(n)}`;
     return <div className={cls}>{n.b ? <div className="e-con-inner">{kids}</div> : kids}</div>;
   }
   const C = W[n.t];
   if (!C) return null;
-  return <div className={`e-w e-${n.id} w-${n.t}`}><div className="e-wc"><C p={n.p || {}} ch={n.ch} first={first} /></div></div>;
+  return <div className={`e-w e-${n.id} w-${n.t}${role(n)}`}><div className="e-wc"><C p={n.p || {}} ch={n.ch} first={first} /></div></div>;
 }
 
 export default function Tree({ doc }) {
   return (
     <>
       {doc.css && <style dangerouslySetInnerHTML={{ __html: doc.css }} />}
-      {(doc.tree || []).map((n, i) => <Node n={n} key={n.id} first={i === 0} />)}
+      {(doc.tree || []).map((n, i) => <Node n={n} key={n.id} first={i === 0 && !n.hm && !n.hd} />)}
       {doc.html && <div className="e-con e-boxed"><div className="e-con-inner"><Html className="te" html={doc.html} /></div></div>}
     </>
   );

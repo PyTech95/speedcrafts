@@ -5,6 +5,7 @@ import { NAV, SITE, norm } from '../site.js';
 import chrome from '../chrome.json';
 import { under, isCur } from './Chrome.jsx';
 import { useBackToClose, useScrollLock, jumpTo } from '../hooks.js';
+import { prefetch } from '../data.js';
 
 /*
   Phones only: an app-style bar fixed to the bottom of the screen. Four tabs open the
@@ -35,11 +36,25 @@ export default function BottomNav() {
   const path = norm(useLocation().pathname);
   const [open, setOpen] = useState(false);
   const [sub, setSub] = useState(null);
+  const [going, setGoing] = useState(null); // the tab just pressed, lit at once while its page opens
   const btn = useRef(null);
   const sheet = useRef(null);
   const close = () => setOpen(false);
 
-  useEffect(() => { setOpen(false); }, [path]);
+  useEffect(() => { setOpen(false); setGoing(null); }, [path]);
+
+  // On a phone, fetch the four tab pages as soon as the first page has settled, so a press on
+  // a tab opens its page at once instead of after a wait on the network.
+  useEffect(() => {
+    if (!window.matchMedia('(max-width: 767px)').matches) return undefined;
+    const run = () => TABS.forEach((t) => prefetch(t.href));
+    if (window.requestIdleCallback) {
+      const id = window.requestIdleCallback(run, { timeout: 2500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(run, 1500);
+    return () => clearTimeout(id);
+  }, []);
   useBackToClose(open, close);
   useScrollLock(open);
 
@@ -69,12 +84,12 @@ export default function BottomNav() {
 
   // Following a link closes the sheet. A link to the page already showing only returns to its top.
   // While the sheet is open its own history entry is on top, so links replace it (see hooks.js).
-  const go = (href) => (e) => {
+  const go = (href, tab) => (e) => {
     if (norm(href) === path) {
       e.preventDefault();
       if (open) jumpTo(0);
       else window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    } else if (tab && !e.defaultPrevented && !e.metaKey && !e.ctrlKey) setGoing(href);
     close();
   };
   const link = (it, cls) => <A href={it.href} replace={open} className={cls} onClick={go(it.href)}>{it.label}</A>;
@@ -123,9 +138,10 @@ export default function BottomNav() {
       </div>
       <nav className="bn" aria-label="Quick menu">
         {TABS.map((t) => {
-          const on = !open && isCur(section(t.href), path);
+          const here = isCur(section(t.href), path);
+          const on = !open && (going ? going === t.href : here);
           return (
-            <A key={t.href} href={t.href} replace={open} className={on ? 'on' : undefined} aria-current={on ? 'page' : undefined} onClick={go(t.href)}>
+            <A key={t.href} href={t.href} replace={open} className={on ? 'on' : undefined} aria-current={here ? 'page' : undefined} onClick={go(t.href, true)}>
               <Icon name={t.icon} /><span>{t.label}</span>
             </A>
           );

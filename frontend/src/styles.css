@@ -342,6 +342,76 @@ textarea.ff{resize:vertical}
 .lb-x{top:calc(16px + env(safe-area-inset-top));right:16px}.lb-prev{left:16px;top:50%;margin-top:-23px}.lb-next{right:16px;top:50%;margin-top:-23px}
 @media(max-width:767px){.lb{padding:12px}.lb-prev{left:8px}.lb-next{right:8px}.lb-nav{background:rgba(0,0,0,.5)}}
 
+/* ---------- phones: one layout standard ----------
+   tools/gen.py gives every block of a page a role (class m-…). These rules turn the roles into
+   one distance from the screen edge for text (--gx) and one for pictures and boxes (--gi), the
+   same on every page. They carry !important because their whole job is to replace the side
+   insets the page builder wrote, block by block, as per-page rules. */
+@media(max-width:767px){
+  :root{--gx:10px;--gi:20px;--gc:12px;--mr:10px;--msh:0 2px 12px rgba(0,0,0,.14)}
+  /* every page starts the same distance under its title banner; a title band sits right against it */
+  .pc-boxed{padding:24px 0 36px}
+  .pc-boxed>.e-con.m-bleed:first-of-type{margin-top:-24px!important}
+  /* boxes: no side insets of their own */
+  main .e-con.m-s,main .e-con.m-shell,main .e-con.m-bleed{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;width:100%!important;max-width:100%!important}
+  main .e-con[class*=" m-"]>.e-con-inner{max-width:100%!important}
+  main .e-con.m-hide{display:none!important}
+  main .e-con.m-bleed{padding-top:0!important;padding-bottom:0!important}
+  main .e-con.m-bleed,main .e-con.m-bleed>.e-con-inner{gap:0!important}
+  main .e-con.m-shell{box-shadow:none!important;border:0!important;background:none!important}
+  main .e-con.m-wrap{padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important}
+  /* a box of its own (a card): set in from both edges exactly like a picture */
+  main .e-con.m-card{margin:0 var(--gi)!important;padding-left:0!important;padding-right:0!important;width:calc(100% - 2*var(--gi))!important;max-width:calc(100% - 2*var(--gi))!important}
+  main .e-con.m-soft{background-color:#fff;border-radius:var(--mr);box-shadow:var(--msh)!important;overflow:hidden}
+  main .e-con.m-frame,main .e-con.m-panel{border-radius:var(--mr);overflow:hidden}
+  main .e-con.m-top{padding-top:0!important}
+  /* a product tile: picture flush with the top of the card, title under it, every tile the same */
+  main .e-con.m-tile{padding-bottom:14px!important}
+  main .e-con.m-tile,main .e-con.m-tile>.e-con-inner{gap:0!important}
+  main .e-con.m-tile>.e-w>.e-wc,main .e-con.m-tile>.e-con-inner>.e-w>.e-wc{margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important}
+  main .e-con.m-tile .w-image-box>.e-wc{margin-top:12px!important}
+  main .e-con.m-tile .w-image img{aspect-ratio:370/220;object-fit:cover}
+  main .e-con.m-tile .w-image.m-nat img{aspect-ratio:auto}
+  main .e-con.m-tint{background:#f3f3f3;padding-top:26px!important;padding-bottom:26px!important}
+  /* blocks: text at --gx, pictures at --gi, inside a card at --gc / flush */
+  main .e-w[class*=" m-"]{width:100%!important;max-width:100%!important}
+  main .e-w.m-t>.e-wc{margin-left:var(--gx)!important;margin-right:var(--gx)!important;padding-left:0!important;padding-right:0!important}
+  main .e-w.m-i>.e-wc{margin-left:var(--gi)!important;margin-right:var(--gi)!important;padding-left:0!important;padding-right:0!important}
+  main .e-w.m-ct>.e-wc{margin-left:var(--gc)!important;margin-right:var(--gc)!important;padding-left:0!important;padding-right:0!important}
+  main .e-w.m-ci>.e-wc,main .e-w.m-f>.e-wc{margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
+  /* a badge keeps its own size, with room above and below it */
+  main .e-w.m-k>.e-wc{margin-top:8px!important;margin-bottom:28px!important;padding-top:0!important;padding-bottom:0!important}
+  /* pictures fill that width */
+  main .w-image.m-i .im a,main .w-image.m-ci .im a{display:block}
+  main .w-image.m-i img,main .w-image.m-ci img{display:block;width:100%!important;max-width:100%!important;height:auto!important}
+  main .e-w.m-sh.m-i img{box-shadow:var(--msh)!important;border-radius:8px!important}
+  main .e-w.m-ci img{box-shadow:none!important;border-radius:0!important}
+  main .e-w.m-cap figcaption{text-align:center;margin-top:10px}
+  main .e-w.m-ibw .ib-img{display:block;width:100%!important;margin-left:0;margin-right:0}
+  main .e-w.m-ibw .ib-img img{display:block;width:100%}
+  main .e-w.m-ci .ib-content{padding:0 var(--gc)}
+  /* running text: justified, long words may break at the line end so the gaps stay small */
+  main .e-w.m-j .te,main .e-w.m-j .st-desc{text-align:justify;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:12 4 4;overflow-wrap:break-word}
+  main .e-w.m-j .te :is(h1,h2,h3,h4,h5,h6,li,td,th){text-align:left;-webkit-hyphens:manual;hyphens:manual}
+  /* a section's title: a band in the logo's colours across the screen... */
+  main .e-w.m-band>.e-wc{margin:0!important;padding:0!important}
+  main .e-w.m-band .h{display:block;background:#0b0b0b;color:var(--brand)!important;border-top:3px solid var(--brand);padding:13px 12px 12px;font-size:20px!important;line-height:1.3!important;text-align:center}
+  /* ...and a heading inside running text: dark, with a bar in the logo's yellow */
+  main .e-w.m-bar .h{color:#111!important;border-left:4px solid var(--brand);padding-left:10px}
+  /* the scrolling strip: half the speed of the wide screens */
+  .mq-track{animation-duration:112s}
+  /* the picture/tab browser (Product Gallery): same tiles and title bands as the Products page */
+  .sw-tabs{padding:10px;gap:8px}
+  .sw-tab{padding:10px 14px;font-size:14px;flex:1 1 auto}
+  .sw-panel{gap:22px;margin-top:22px}
+  .sw-card{background:#fff;border-radius:var(--mr);box-shadow:var(--msh);overflow:hidden;padding-bottom:14px}
+  .sw-img{border-radius:0}
+  .sw-img img{aspect-ratio:370/220;object-fit:cover}
+  .sw-card h3{margin:12px var(--gc) 2px;font-size:20px}
+  .sw-card p{margin:0 var(--gc)}
+  .sw-h{margin:4px calc(-1*var(--gi)) 0;background:#0b0b0b;color:var(--brand);border-top:3px solid var(--brand);padding:13px 12px 12px;font-size:20px;line-height:1.3}
+}
+
 /* ---------- phones: app-style bar at the bottom of the screen ---------- */
 .bn,.bs{display:none}
 @media(max-width:767px){
@@ -354,8 +424,6 @@ textarea.ff{resize:vertical}
      WordPress theme's own widget spacing. Here they share one edge, and the form uses the full width. */
   .site-footer .w-solakmenuselect>.e-wc,.site-footer .w-solakfooterwidgets>.e-wc,.site-footer .w-social-icons>.e-wc,.site-footer .w-shortcode>.e-wc{margin-left:14px;margin-right:14px;padding-left:0;padding-right:0}
   .site-footer .w-shortcode{width:100%;max-width:100%}
-  /* justified text set inside the page's own HTML: left on phones, like the rest */
-  .te [style*="justify"],.raw [style*="justify"],.acc-body [style*="justify"]{text-align:left!important}
   .bn{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:110;background:#0b0b0b;padding-bottom:env(safe-area-inset-bottom, 0px);box-shadow:0 -1px 0 #2a2a2a,0 -4px 18px rgba(0,0,0,.28)}
   .bn a,.bn button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:58px;min-width:0;padding:0 2px;border:0;background:none;color:#b9b9b9;font-size:12px;font-weight:500;line-height:1;-webkit-tap-highlight-color:transparent;transition:color .15s,background .15s}
   .bn .ic{font-size:19px}

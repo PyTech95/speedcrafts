@@ -39,6 +39,13 @@ def num(x):
     return ('%.4f' % f).rstrip('0').rstrip('.')
 
 
+def _f(x):
+    try:
+        return float(x)
+    except Exception:
+        return 0.0
+
+
 def sz(v, unit='px'):
     """Elementor size value -> css length, or None when empty."""
     if isinstance(v, dict):
@@ -62,6 +69,8 @@ def dims(v):
     if not isinstance(v, dict):
         return None
     u = v.get('unit') or 'px'
+    if u in ('rem', 'em') and any(abs(_f(v.get(k))) > 20 for k in ('top', 'right', 'bottom', 'left')):
+        u = 'px'  # a slip of the unit: "-55rem" on one page among dozens that say "-55px"
     vals = [v.get(k) for k in ('top', 'right', 'bottom', 'left')]
     if all(x in ('', None) for x in vals):
         return None
@@ -92,14 +101,11 @@ class Css:
     def __init__(self):
         self.r = {'': {}, '_tablet': {}, '_mobile': {}}
         self.raw = []
+        self.phone = []  # rules of the phone layout standard: last, so they win over the page's own
 
     def add(self, dev, sel, decl):
         if decl:
             self.r[dev].setdefault(sel, []).append(decl)
-            # Justified text leaves wide gaps between words in a phone's narrow column, so on
-            # phones it is set left. Put first, so a phone setting of the page's own still wins.
-            if dev == '' and re.search(r'(^|;)text-align:justify', decl):
-                self.r['_mobile'].setdefault(sel, []).insert(0, 'text-align:left')
 
     def render(self):
         out = []
@@ -107,7 +113,8 @@ class Css:
             body = ''.join('%s{%s}' % (sel, ';'.join(d)) for sel, d in self.r[dev].items())
             if body:
                 out.append(wrap % body if wrap else body)
-        return ''.join(out) + ''.join(self.raw)
+        tail = '@media(max-width:767px){%s}' % ''.join(self.phone) if self.phone else ''
+        return ''.join(out) + ''.join(self.raw) + tail
 
 
 def set_margin_side(css, sel, side, value='0px'):
@@ -491,7 +498,9 @@ def w_image_box(css, sel, s, page):
     if s.get('description_color'):
         css.add('', d, 'color:' + s['description_color'])
     typo(css, d, s, 'description_typography')
-    p = {'title': s.get('title_text', ''), 'desc': fix_html(s.get('description_text', '')), 'tag': s.get('title_size') or 'h3'}
+    # one title was saved with the editor's own markup inside it: only its words are the title
+    title = htmlmod.unescape(re.sub(r'<[^>]+>', '', s.get('title_text', '') or '')).strip()
+    p = {'title': title, 'desc': fix_html(s.get('description_text', '')), 'tag': s.get('title_size') or 'h3'}
     im = att(s.get('image'))
     if im:
         p['img'] = im
@@ -1038,6 +1047,7 @@ def build(els, css, page, top=True):
         if e.get('elType') == 'container':
             node = container(css, e, s, top)
             node['ch'] = build(e.get('elements'), css, page, False)
+            node['_s'] = s
             out.append(node)
         elif e.get('elType') == 'widget':
             wt = e.get('widgetType')
@@ -1060,8 +1070,302 @@ def build(els, css, page, top=True):
                     prev['p']['lead'] = 1
             if e.get('elements'):
                 node['ch'] = build(e.get('elements'), css, page, False)
+            node['_s'] = s
             out.append(node)
     return out
+
+
+def strip(nodes):
+    """Drop the working copies of the settings before a tree is written out. What is kept of
+    them: which elements a phone ("hm") or a wide screen ("hd") does not show, so that neither
+    is made to download the other's opening picture."""
+    for n in nodes or []:
+        s = n.pop('_s', None) or {}
+        if s.get('hide_mobile'):
+            n['hm'] = 1
+        if s.get('hide_desktop'):
+            n['hd'] = 1
+        strip(n.get('ch'))
+    return nodes
+
+
+# ------------------------------------------------ phones: one layout standard
+# On a phone every block of a page is stacked in one column. The page builder's settings give
+# each block its own left and right insets (paddings, margins and widths tuned for the desktop
+# layout), so on a phone no two blocks line up. This pass reads the finished tree once more and
+# gives every element one role; the stylesheet (styles.css, "phones: one layout standard") turns
+# the roles into the same left and right edge on every page:
+#   containers  s     plain: no side insets of its own
+#               card  a box of its own (shadow, frame or its own background): set in from both edges
+#               shell a box that only wraps one card: flattened, so the card is not boxed twice
+#               bleed holds only a slider or the scrolling strip: edge to edge, nothing around it
+#               hide  holds nothing that phones show
+#   widgets     t / i text / picture, each at its standard distance from the screen edge
+#               ct / ci  text / picture inside a card       f  edge to edge
+#               k     keeps its own size (a badge, a portrait)
+# It also evens out the tall empty stretches that percentage paddings, screen-height minimums
+# and wide row gaps leave on a narrow screen.
+PHONE_PICTURES = {'image', 'image-gallery', 'video', 'media-carousel', 'call-to-action', 'solakimage',
+                  'image-carousel', 'eae-content-switcher'}
+PHONE_BLEED = {'image-carousel', 'solakmarquee'}
+PHONE_YELLOW = {'#fdb400', '#ffc537', '#ffbf22'}
+V_PAD_CAP, V_MARGIN_CAP, GAP_CAP = 40, 32, 28
+# Elements whose role is set by hand: {element id: role}
+PHONE_ROLE = {
+    '5ccaf9f': 'card', '166c2fb5': 'card',  # Home: "Mission & Vision" and "Quality Policy"
+    '448c2bbc': 'tint',                     # Home: the block those two sit in, as a band of its own
+}
+# Phone-only rules for single pages, added after the standard ones.
+PHONE_CSS = {
+    '/': (
+        # the dark "about" block keeps its own space at the bottom, and the block after it no
+        # longer slides up over it (it used to cover the space under the "50 years" badge)
+        '.e-7a7be718{margin-bottom:0;padding-top:6px;padding-bottom:8px}'
+        '.e-f6a861b{margin-top:0}'
+        '.e-28d4531{margin-top:18px;margin-bottom:26px}'
+        '.e-1987e49{margin-top:0}.e-cce9b11{margin-top:18px;margin-bottom:0}'
+        '.e-448c2bbc{margin-top:30px}.e-2b6058b6{margin-bottom:0}'
+        '.e-2b238c8e{margin-top:0}'
+    ),
+}
+
+
+def casc(s, key):
+    """The value in force on phones: the phone setting, else the tablet one, else the desktop one."""
+    for d in ('_mobile', '_tablet', ''):
+        v = s.get(key + d)
+        if v in (None, '', {}):
+            continue
+        if isinstance(v, dict):
+            keys = [k for k in ('top', 'right', 'bottom', 'left', 'size', 'row', 'column', 'url') if k in v]
+            if keys and all(v.get(k) in ('', None) for k in keys):
+                continue
+        return v
+    return None
+
+
+def lightness(c):
+    """0 (black) to 1 (white) for a css hex colour; None when it is not one."""
+    c = (c or '').strip().lstrip('#')
+    if len(c) == 3:
+        c = ''.join(ch * 2 for ch in c)
+    if len(c) not in (6, 8) or re.search(r'[^0-9a-fA-F]', c):
+        return None
+    r, g, b = (int(c[i:i + 2], 16) for i in (0, 2, 4))
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255
+
+
+def con_bg(s):
+    t = s.get('background_background')
+    if t == 'classic':
+        img = casc(s, 'background_image')
+        if isinstance(img, dict) and img.get('url'):
+            return 'img'
+        return (s.get('background_color') or '').lower() or None
+    if t == 'gradient':
+        return 'img'
+    return None
+
+
+def same_colour(a, b):
+    la, lb = lightness(a), lightness(b)
+    if la is None or lb is None:
+        return a == b
+    return abs(la - lb) < 0.06
+
+
+def framed(s):
+    b = s.get('border_border')
+    if not b or b == 'none':
+        return False
+    w = casc(s, 'border_width')
+    if not isinstance(w, dict):
+        return True
+    return _f(w.get('left')) > 0 and _f(w.get('right')) > 0
+
+
+def shown(nodes):
+    return [c for c in nodes or [] if not (c.get('_s') or {}).get('hide_mobile')]
+
+
+def card_kind(n, bg, top):
+    s = n['_s']
+    if PHONE_ROLE.get(n['id']) == 'card':
+        return 'soft'
+    if top:
+        return None
+    if s.get('box_shadow_box_shadow_type') == 'yes':
+        return 'soft'
+    if framed(s):
+        return 'frame'
+    own = con_bg(s)
+    if own and (own == 'img' or not same_colour(own, bg)):
+        return 'panel'
+    return None
+
+
+def is_tile(n):
+    """A product tile: a picture with a link and, under it, a title."""
+    k = shown(n.get('ch'))
+    return (len(k) == 2 and k[0].get('t') == 'image' and k[1].get('t') == 'image-box'
+            and not (k[1].get('p') or {}).get('img'))
+
+
+def phone_caps(css, n, top):
+    """Even out a container's vertical spacing for a narrow screen."""
+    s, sel = n['_s'], '.e-' + n['id']
+    inner = sel + '>.e-con-inner' if n.get('b') else sel
+    out = []
+    for key, cap in (('padding', V_PAD_CAP), ('margin', V_MARGIN_CAP)):
+        v = casc(s, key)
+        if not isinstance(v, dict):
+            continue
+        u = v.get('unit') or 'px'
+        for side in ('top', 'bottom'):
+            f = _f(v.get(side))
+            if u == '%' and f > 0:
+                out.append('%s-%s:min(%s%%,%dpx)' % (key, side, num(f), cap))  # a share of the width: tall on a phone
+            elif u == 'px' and f > 2 * cap:
+                out.append('%s-%s:%dpx' % (key, side, 2 * cap))
+            elif key == 'margin' and f <= -10:
+                # Blocks are pulled up over the one before by a fixed amount tuned against the
+                # WordPress theme's own spacing; on a phone that amount no longer fits what it
+                # was tuned against, and text ends up on top of pictures.
+                out.append('margin-%s:0' % side)
+    mh = casc(s, 'min_height')
+    if isinstance(mh, dict) and mh.get('unit') in ('vh', 'vw') and mh.get('size') not in ('', None):
+        out.append('min-height:0')  # a share of the screen's height: on a phone, an empty stretch
+    if out:
+        css.phone.append('%s{%s}' % (sel, ';'.join(out)))
+    g = casc(s, 'grid_gaps' if n.get('g') else 'flex_gap')
+    if isinstance(g, dict):
+        row = g.get('row') if g.get('row') not in ('', None) else g.get('size')
+        if (g.get('unit') or 'px') == 'px' and _f(row) > GAP_CAP:
+            css.phone.append('%s{row-gap:%dpx}' % (inner, GAP_CAP))
+
+
+def leads_to_card(c):
+    """A card, or a plain box or shell that holds nothing but one."""
+    if c.get('k') != 'c':
+        return False
+    if c.get('m') == 'card':
+        return True
+    k = shown(c.get('ch'))
+    return c.get('m') in ('s', 'shell') and len(k) == 1 and leads_to_card(k[0])
+
+
+def phone_cards(css, n):
+    """Cards stacked in one box keep one distance from each other, however each was wrapped."""
+    kids = shown(n.get('ch'))
+    cards = [c for c in kids if leads_to_card(c)]
+    for c in cards:
+        if c.get('m') != 'card':
+            c['mx'] = ((c.get('mx') or '') + ' wrap').strip()
+    if len(cards) > 1:
+        inner = '.e-%s>.e-con-inner' % n['id'] if n.get('b') else '.e-' + n['id']
+        css.phone.append('%s{row-gap:22px}' % inner)
+
+
+def phone_caps_widget(css, n):
+    """The same evening-out for a block's own margin and padding."""
+    s, out = n['_s'], []
+    for key, prop in (('_margin', 'margin'), ('_padding', 'padding')):
+        v = casc(s, key)
+        if not isinstance(v, dict):
+            continue
+        u = v.get('unit') or 'px'
+        for side in ('top', 'bottom'):
+            f = _f(v.get(side))
+            if u == '%' and f > 0:
+                out.append('%s-%s:min(%s%%,%dpx)' % (prop, side, num(f), V_MARGIN_CAP))
+            elif prop == 'margin' and f <= -10:
+                out.append('margin-%s:0' % side)
+    if out:
+        css.phone.append('.e-%s>.e-wc{%s}' % (n['id'], ';'.join(out)))
+
+
+def phone_layout(nodes, css, top=True, bg='#ffffff', inside=None):
+    for n in shown(nodes):
+        s = n['_s']
+        if n['k'] == 'c':
+            kids = shown(n.get('ch'))
+            role = PHONE_ROLE.get(n['id'])
+            own = con_bg(s)
+            if not kids and not own and not casc(s, 'min_height'):
+                n['m'] = 'hide'
+                continue
+            if top and kids and all(c['k'] == 'w' and c.get('t') in PHONE_BLEED for c in kids):
+                n['m'] = 'bleed'
+                for c in kids:
+                    c['m'] = 'f'
+                continue
+            kind = card_kind(n, bg, top)
+            if kind is None and is_tile(n) and not inside:
+                kind = 'soft'  # a picture and its title always travel as one tile
+            nbg = own if own and own != 'img' else ('img' if own == 'img' else bg)
+            if kind and len(kids) == 1 and kids[0]['k'] == 'c' and (card_kind(kids[0], nbg, False) or is_tile(kids[0])):
+                n['m'] = 'shell'
+                phone_caps(css, n, top)
+                phone_layout(n.get('ch'), css, False, bg, inside)
+                phone_cards(css, n)
+                continue
+            if kind and not inside:
+                n['m'] = 'card'
+                first = kids[0] if kids else {}
+                pic_first = first.get('k') == 'w' and (first.get('t') == 'image' or (first.get('t') == 'image-box' and (first.get('p') or {}).get('img')))
+                n['mx'] = kind + (' tile' if is_tile(n) else '') + (' top' if kind == 'soft' and pic_first else '')
+                phone_caps(css, n, top)
+                phone_layout(n.get('ch'), css, False, nbg, kind)
+                continue
+            n['m'] = 's'
+            if role == 'tint':
+                n['mx'] = 'tint'
+                nbg = '#f3f3f3'
+            phone_caps(css, n, top)
+            phone_layout(n.get('ch'), css, False, nbg, inside)
+            phone_cards(css, n)
+            if kids and all(c['k'] == 'w' and 'band' in (c.get('mx') or '').split() for c in kids):
+                n['m'] = 'bleed'  # a strip that holds only a section's title band
+            continue
+        # ---- widgets
+        t, p = n.get('t'), n.get('p') if isinstance(n.get('p'), dict) else {}
+        sel = '.e-' + n['id']
+        flags = []
+        phone_caps_widget(css, n)
+        picture = t in PHONE_PICTURES or (t == 'image-box' and p.get('img')) or (t == 'shortcode' and '<iframe' in (p.get('html') or ''))
+        m = casc(s, '_margin')
+        side = min(_f(m.get('left')), _f(m.get('right'))) if isinstance(m, dict) and (m.get('unit') or 'px') == 'px' else 0
+        if t == 'solakimage' and side >= 40:
+            n['m'] = 'k'  # a badge: its side margins are what gives it its size
+        else:
+            n['m'] = ('ci' if picture else 'ct') if inside else ('i' if picture else 't')
+        if t == 'image':
+            if s.get('image_box_shadow_box_shadow_type') == 'yes':
+                flags.append('sh')
+            if p.get('cap'):
+                flags.append('cap')
+            if p.get('w') and p.get('h') and not 1.45 <= p['w'] / p['h'] <= 1.95:
+                flags.append('nat')  # in a tile: far from the usual shape (a certificate), so shown whole
+        if t == 'image-box' and p.get('img'):
+            isz = casc(s, 'image_size')
+            if not (isinstance(isz, dict) and isz.get('unit') == 'px'):
+                flags.append('ibw')  # the picture fills the standard width (a portrait set in px keeps its size)
+            if s.get('image_box_shadow_box_shadow_type') == 'yes':
+                flags.append('sh')
+        if t in ('text-editor', 'solaksectiontitle'):
+            al = casc(s, 'align') if t == 'text-editor' else s.get('section_align')
+            if al in (None, '', 'left', 'start', 'justify'):
+                flags.append('j')
+        if t == 'heading':
+            if s.get('text_shadow_text_shadow_type') == 'yes':
+                css.phone.append('%s .h{text-shadow:none}' % sel)
+            light = bg != 'img' and (lightness(bg) or 0) > 0.8
+            if (s.get('title_color') or '').lower() in PHONE_YELLOW and light and not inside:
+                flags.append('band' if casc(s, 'align') == 'center' else 'bar')
+        if flags:
+            n['mx'] = ' '.join(flags)
+        if n.get('ch'):  # an accordion's panels
+            phone_layout(n.get('ch'), css, False, bg, inside or 'panel')
 
 
 def main(data_dir, site_dir):
@@ -1089,7 +1393,7 @@ def main(data_dir, site_dir):
             if tid and tid in templates and templates[tid]['elementor']:
                 css = Css()
                 IN_TEMPLATE[0] = True
-                tree = build(templates[tid]['elementor'], css, templates[tid])
+                tree = strip(build(templates[tid]['elementor'], css, templates[tid]))
                 IN_TEMPLATE[0] = False
                 chrome[kind][tid] = {'css': css.render(), 'tree': tree}
                 chrome[key] = tid  # the template most pages use
@@ -1103,6 +1407,10 @@ def main(data_dir, site_dir):
     for p in pages:
         css = Css()
         tree = build(p['elementor'], css, p)
+        phone_layout(tree, css)
+        if PHONE_CSS.get(p['path']):
+            css.phone.append(PHONE_CSS[p['path']])
+        strip(tree)
         title = htmlmod.unescape(p['title']).strip()
         doc = {'id': p['id'], 'path': p['path'], 'title': title, 'tpl': p['template'] or 'default',
                'css': css.render(), 'tree': tree}
@@ -1127,7 +1435,7 @@ def main(data_dir, site_dir):
         if not pg:
             continue
         seen, kids = set(), []
-        for mm in re.finditer(r'"href":\s*"(/[a-z0-9\-/]+/)"', json.dumps(build(pg['elementor'], Css(), pg))):
+        for mm in re.finditer(r'"href":\s*"(/[a-z0-9\-/]+/)"', json.dumps(strip(build(pg['elementor'], Css(), pg)))):
             t = mm.group(1)
             if t in ROUTES and t not in seen and t.count('/') == 2 and t not in ('/contact/', '/products/'):
                 seen.add(t)

@@ -26,6 +26,33 @@ const textOf = (n, out = []) => {
   return out;
 };
 
+// The picture a page opens with, for wide screens ("hd" blocks skipped) or for phones ("hm"
+// blocks skipped): the first slider or picture, if it is one of the page's first two blocks.
+const opener = (tree, skip) => {
+  let seen = 0;
+  const walk = (nodes) => {
+    for (const n of nodes || []) {
+      if (n[skip]) continue;
+      if (n.k === 'c') { const hit = walk(n.ch); if (hit !== undefined) return hit; continue; }
+      seen += 1;
+      if (seen > 2) return null;
+      const p = n.p || {};
+      if (n.t === 'image-carousel' && p.imgs && p.imgs[0]) return p.imgs[0].src;
+      if (n.t === 'image' && p.src) return p.src;
+    }
+    return undefined;
+  };
+  return walk(tree) || null;
+};
+const preloads = (doc) => {
+  if (!doc) return [];
+  const wide = opener(doc.tree, 'hd');
+  const phone = opener(doc.tree, 'hm');
+  const link = (href, media) => `<link rel="preload" as="image" href="${esc(href)}"${media ? ` media="${media}"` : ''} fetchpriority="high" />`;
+  if (wide && wide === phone) return [link(wide)];
+  return [wide && link(wide, '(min-width: 768px)'), phone && link(phone, '(max-width: 767px)')].filter(Boolean);
+};
+
 const page = (html, { title, desc, canonical, data }) => template
   .replace(/<title>.*?<\/title>/, `<title>${esc(title)}</title>`)
   .replace('<!--head-->', [
@@ -35,6 +62,7 @@ const page = (html, { title, desc, canonical, data }) => template
     `<meta property="og:title" content="${esc(title)}" />`,
     desc ? `<meta property="og:description" content="${esc(desc)}" />` : '',
     '<meta property="og:type" content="website" />',
+    ...preloads(data),
   ].filter(Boolean).join('\n    '))
   .replace('<!--app-->', html)
   .replace('<!--data-->', data ? `<script id="__PAGE__" type="application/json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>` : '');

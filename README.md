@@ -47,4 +47,28 @@ The header and footer are the theme's own builder templates (`frontend/src/chrom
 
 ## Phones
 
-Below 768px the site shows an app-style bar at the bottom of the screen (`frontend/src/components/BottomNav.jsx`): Home, Products, Gallery, Contact and Menu, which slides the whole menu up from the bottom. The header's own menu button is hidden there; tablets keep it.
+Below 768px the site shows an app-style bar at the bottom of the screen (`frontend/src/components/BottomNav.jsx`): Home, Products, Gallery, Contact and Menu, which slides the whole menu up from the bottom. The header's own menu button is hidden there; tablets keep it. The four tab pages are fetched ahead on phones, so a tab opens at once.
+
+### One layout standard on phones
+
+The page builder gives every block its own side insets, tuned for the wide layout; stacked in one column on a phone no two blocks lined up. `tools/gen.py` (`phone_layout`) therefore gives every element of every page a role, and `frontend/src/styles.css` ("phones: one layout standard") turns the roles into the same edges on all pages:
+
+| | distance from the screen edge | set in |
+|---|---|---|
+| text (headings, paragraphs, lists, tables, forms) | 10px | `--gx` |
+| pictures, galleries, videos, maps and boxed cards | 20px | `--gi` |
+| text inside a card | 12px from the card's edge | `--gc` |
+| opening slider and the scrolling strip | edge to edge | |
+
+Change a number in that one `:root` rule and every page follows. The same pass also
+
+- sets running text justified (long words may break at the line end),
+- turns a picture with its title into one tile, the same size everywhere (Home, Products, Product Gallery, category pages),
+- shows a section's title as a band in the logo's colours (centred yellow titles on a light background),
+- drops the "pull up" offsets and evens out tall gaps (percentage paddings, screen-height minimums, wide row gaps) that were tuned against the WordPress theme's spacing and left text on top of pictures or long empty stretches.
+
+Single elements can be given a role by hand (`PHONE_ROLE`) and single pages their own phone rules (`PHONE_CSS`), both at the top of that section of `tools/gen.py`.
+
+### Checking a page at phone width from a desktop
+
+`/phone-preview.html?p=/products/&w=360` shows one page of the site in a row of phone-sized frames, each scrolled one screen further than the one before (`w` = 320, 360, 390, 414 or 430). It is a checking aid only and is marked noindex.
