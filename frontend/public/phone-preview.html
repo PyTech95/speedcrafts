@@ -12,10 +12,6 @@
   input,select,button{font:inherit;padding:5px 8px;border-radius:6px;border:1px solid #555;background:#111;color:#fff}
   button{background:#FDB400;border-color:#FDB400;color:#000;font-weight:600;cursor:pointer}
   #info{color:#bbb}
-  #frames{display:flex;flex-wrap:wrap;gap:10px 12px;padding:10px 12px}
-  .fr{flex:none}
-  .fr span{display:block;font-size:12px;color:#bbb;margin:0 0 3px}
-  .fr iframe{display:block;border:0;background:#fff;border-radius:6px}
 </style>
 </head>
 <body>
@@ -42,11 +38,16 @@
   var form = document.getElementById('f');
   form.p.value = path;
   form.w.value = String(W);
-  if (q.get('bar') === '0') form.style.display = 'none';
-  var box = document.getElementById('frames');
   var info = document.getElementById('info');
-  // ax=0 keeps the frames' contents out of the page outline that checking tools read
-  if (q.get('ax') === '0') box.setAttribute('aria-hidden', 'true');
+  // The frames sit in a closed shadow tree: tools that read this page's outline then see only
+  // this bar, not a copy of the whole site for every frame.
+  var host = document.getElementById('frames');
+  var shadow = host.attachShadow({ mode: 'closed' });
+  shadow.innerHTML = '<style>.box{display:flex;flex-wrap:wrap;gap:10px 12px;padding:10px 12px}.fr{flex:none}'
+    + '.fr span{display:block;font-size:12px;color:#bbb;margin:0 0 3px}.fr iframe{display:block;border:0;background:#fff;border-radius:6px}</style><div class="box"></div>';
+  var box = shadow.querySelector('.box');
+  var pending = 0;
+  function settled() { pending -= 1; if (pending <= 0) info.textContent += ' \u00b7 ready'; }
 
   function settle(win, done) {
     // pictures are fetched as they come near the screen; fetch them all, so nothing below moves later
@@ -73,12 +74,14 @@
     var fr = document.createElement('iframe');
     fr.width = W; fr.height = H; fr.title = 'screen ' + (k + 1);
     wrap.appendChild(label); wrap.appendChild(fr); box.appendChild(wrap);
+    pending += 1;
     fr.addEventListener('load', function () {
       var win = fr.contentWindow;
       setTimeout(function () {
         settle(win, function () {
           if (y != null) win.scrollTo({ top: y, left: 0, behavior: 'instant' });
           if (onReady) onReady(win);
+          setTimeout(settled, 400);
         });
       }, 500);
     }, { once: true });
