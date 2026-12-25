@@ -49,9 +49,9 @@ function Gallery({ p }) {
     <div className={`gal gal-${p.cols}`}>
       {p.imgs.map((im, i) => (
         <figure className="gal-item" key={im.src + i}>
-          {p.nolb ? <Img img={im} useThumb /> : (
-            <a href={im.src} onClick={(e) => { e.preventDefault(); open(p.imgs, i); }} aria-label={`Open image ${i + 1}`}>
-              <Img img={im} useThumb />
+          {p.nolb ? <Img img={im} useThumb ph="3 / 2" /> : (
+            <a href={im.src} onClick={(e) => { e.preventDefault(); open(p.imgs, i); }} aria-label={`Open image ${i + 1} of ${p.imgs.length}`}>
+              <Img img={im} useThumb ph="3 / 2" />
             </a>
           )}
           {im.cap && <figcaption>{im.cap}</figcaption>}
@@ -67,7 +67,7 @@ function Carousel({ p, first }) {
     <Slider className={`car${p.stretch ? ' car-stretch' : ''}`} show={p.show} nav={p.nav} auto={p.auto} ms={p.ms} speed={p.speed} loop={p.loop} gap={p.gap || 0}>
       {p.imgs.map((im, i) => (
         <div className="car-slide" key={im.src + i}>
-          {p.lk ? <A lk={p.lk}><Img img={im} eager={first && i === 0} /></A> : <Img img={im} eager={first && i === 0} />}
+          {p.lk ? <A lk={p.lk}><Img img={im} eager={first && i === 0} ph="16 / 9" /></A> : <Img img={im} eager={first && i === 0} ph="16 / 9" />}
         </div>
       ))}
     </Slider>
@@ -76,7 +76,7 @@ function Carousel({ p, first }) {
 
 function Button({ p }) {
   return (
-    <A lk={p.lk} className={`btn btn-${p.size || 'sm'}${p.type ? ` btn-${p.type}` : ''}${ha(p)}`} role={p.lk ? undefined : 'button'}>
+    <A lk={p.lk} className={`btn btn-${p.size || 'sm'}${p.type ? ` btn-${p.type}` : ''}${ha(p)}`}>
       <span>{p.text}</span>
     </A>
   );
@@ -187,7 +187,7 @@ function Accordion({ p, ch }) {
 function IconBox({ p }) {
   const T = /^h[1-6]$/.test(p.tag) ? p.tag : 'h3';
   return (
-    <div className={`ibx ibx-${p.pos} ibx-${p.view} ibx-${p.shape}`}>
+    <div className={`ibx ibx-${p.pos} ibx-m-${p.posM || 'top'} ibx-${p.view} ibx-${p.shape}`}>
       {p.icon && <div className="ibx-fig"><A lk={p.lk} className={`ibx-icon${ha(p)}`}><Icon name={p.icon} /></A></div>}
       <div className="ibx-content">
         {p.title && <T className="ibx-title"><A lk={p.lk}>{p.title}</A></T>}
@@ -242,7 +242,7 @@ function SectionTitle({ p }) {
 }
 
 function FormW({ p }) {
-  return <EnquiryForm fields={p.fields} btn={p.btn} subject={p.subject} name={p.name || 'Form'} showLabels={p.labels} okText={p.ok} errText={p.err} btnW={p.btnW} btnAlign={p.btnAlign} />;
+  return <EnquiryForm fields={p.fields} btn={p.btn} subject={p.subject} name={p.name || 'Form'} showLabels={p.labels} okText={p.ok} errText={p.err} btnW={p.btnW} btnAlign={p.btnAlign} btnSize={p.bs} />;
 }
 
 function Testimonial({ p }) {

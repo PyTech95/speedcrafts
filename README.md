@@ -23,7 +23,7 @@ npm run build    # production build into frontend/build/
 - Environment variables (all optional):
   - `ALLOW_INDEX=1` – lets search engines index the site. Leave it unset on test copies; **set it when the real domain points to this site.**
   - `SITE_URL` – the real site address for canonical links and the sitemap. Defaults to `https://speedcrafts.com`.
-  - `VITE_FORM_ENDPOINT` – address that receives form entries as a JSON POST. If it is empty, forms open the visitor's email app instead.
+  - `VITE_FORM_ENDPOINT` – address that receives form entries as a JSON POST (as a multipart POST when the visitor attaches a file, as on the Career form). If it is empty, forms open the visitor's email app instead.
 
 ## Updating content from WordPress
 
@@ -43,4 +43,8 @@ The header and footer are the theme's own builder templates (`frontend/src/chrom
 - Images are loaded from the current WordPress server (`speedcrafts.com/wp-content/uploads`). Before the domain is moved, copy the `uploads` folder into `frontend/public/` and switch the addresses.
 - The menu items (main menu and the footer's "Our Products" list) are rebuilt from the page list, because WordPress menus are not part of these exports. They live in `frontend/src/site.js`.
 - Forms need `VITE_FORM_ENDPOINT` to deliver entries by email.
-- Contact details shown in the footer are in `frontend/src/site.js`.
+- The WhatsApp number and the email address used by the floating button and the phone menu are in `frontend/src/site.js`; the call button uses the number of the header template.
+
+## Phones
+
+Below 768px the site shows an app-style bar at the bottom of the screen (`frontend/src/components/BottomNav.jsx`): Home, Products, Gallery, Contact and Menu, which slides the whole menu up from the bottom. The header's own menu button is hidden there; tablets keep it.

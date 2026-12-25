@@ -96,6 +96,10 @@ class Css:
     def add(self, dev, sel, decl):
         if decl:
             self.r[dev].setdefault(sel, []).append(decl)
+            # Justified text leaves wide gaps between words in a phone's narrow column, so on
+            # phones it is set left. Put first, so a phone setting of the page's own still wins.
+            if dev == '' and re.search(r'(^|;)text-align:justify', decl):
+                self.r['_mobile'].setdefault(sel, []).insert(0, 'text-align:left')
 
     def render(self):
         out = []
@@ -217,7 +221,8 @@ def fix_html(h):
 
 
 def link_of(v):
-    if isinstance(v, dict) and v.get('url'):
+    # a bare "#" is an empty placeholder: following it would only throw the page back to its top
+    if isinstance(v, dict) and v.get('url') and v['url'].strip() != '#':
         return {'href': fix_url(v['url']), 'ext': bool(v.get('is_external'))}
     return None
 
@@ -424,7 +429,10 @@ def w_text(css, sel, s, page):
     typo(css, t, s, 'typography')
     if s.get('custom_css'):
         cc = s['custom_css'].replace('selector', sel)
-        cc = re.sub(r'(^|\})\s*([^{}@]+)\{', lambda m: m.group(1) + ','.join('.page-content ' + x.strip() for x in m.group(2).split(',')) + '{', cc) if 'selector' not in s['custom_css'] else cc
+        # Written without the word "selector", the page builder would let such CSS loose on
+        # the whole page (here: every paragraph white, so the phone numbers on the white part
+        # of Contact vanished). It is kept to the block it was written on.
+        cc = re.sub(r'(^|\})\s*([^{}@]+)\{', lambda m: m.group(1) + ','.join(sel + ' ' + x.strip() for x in m.group(2).split(',')) + '{', cc) if 'selector' not in s['custom_css'] else cc
         css.raw.append(cc.replace('\r', '').replace('\n', ''))
     return {'html': fix_html(s.get('editor', ''))}
 
@@ -515,7 +523,10 @@ def w_gallery(css, sel, s, page):
     if s.get('gallery_display_caption') == 'none':
         for a in imgs:
             a.pop('cap', None)
-    if s.get('open_lightbox') == 'no' or s.get('gallery_link') == 'none':
+    # Pictures link to their full-size file unless the gallery says "none". Where the page
+    # builder's own pop-up is switched off they still link to the file, so every linked
+    # picture opens enlarged in the site's viewer.
+    if s.get('gallery_link') == 'none':
         p['nolb'] = 1
     return p
 
@@ -677,6 +688,13 @@ def w_icon_box(css, sel, s, page):
     p = {'icon': (s.get('selected_icon') or {}).get('value') or '', 'title': s.get('title_text', ''),
          'desc': fix_html(s.get('description_text', '')), 'tag': s.get('title_size') or 'h3',
          'pos': s.get('position', 'top'), 'view': view, 'shape': s.get('shape', 'circle')}
+    # On phones the page builder puts the icon above the text unless the page says otherwise.
+    if s.get('position_mobile') in ('left', 'right'):
+        p['posM'] = s['position_mobile']
+    elif p['pos'] in ('left', 'right') and not s.get('_element_width_mobile'):
+        # Such a box is then a centred stack. If it was given a share of a row for wider
+        # screens it would keep that narrow share here and break every line: use the full width.
+        css.add('_mobile', sel, 'width:100%;max-width:100%')
     lk = link_of(s.get('link'))
     if lk:
         p['lk'] = lk
@@ -697,7 +715,7 @@ def w_icon_list(css, sel, s, page):
     typo(css, li, s, 'icon_typography')
     items = []
     for it in s.get('icon_list') or []:
-        o = {'text': it.get('text', ''), 'icon': (it.get('selected_icon') or {}).get('value') or ''}
+        o = {'text': htmlmod.unescape(it.get('text', '')), 'icon': (it.get('selected_icon') or {}).get('value') or ''}
         lk = link_of(it.get('link'))
         if lk:
             o['lk'] = lk
@@ -856,7 +874,8 @@ def w_form(css, sel, s, page):
                        'opts': it.get('field_options', ''), 'rows': it.get('rows') or 4})
     return {'name': s.get('form_name', ''), 'subject': (s.get('email_subject') or '').strip(), 'fields': fields,
             'btn': s.get('button_text', 'Send'), 'btnW': s.get('button_width') or '100', 'btnAlign': s.get('button_align', 'stretch'),
-            'ok': s.get('success_message', ''), 'err': s.get('error_message', ''), 'labels': s.get('show_labels', 'true') != ''}
+            'ok': s.get('success_message', ''), 'err': s.get('error_message', ''), 'labels': s.get('show_labels', 'true') != '',
+            'bs': s.get('button_size') or 'sm'}
 
 
 def w_testimonial(css, sel, s, page):
