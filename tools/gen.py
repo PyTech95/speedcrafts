@@ -421,7 +421,10 @@ def w_heading(css, sel, s, page):
     typo(css, h, s, 'typography')
     if s.get('text_shadow_text_shadow_type') == 'yes' and s.get('text_shadow_text_shadow'):
         css.add('', h, 'text-shadow:' + tshadow(s['text_shadow_text_shadow']))
-    p = {'html': fix_html(s.get('title', '')), 'tag': s.get('header_size') or 'h2'}
+    # "infrastructure........Connecting" is one unbreakable word to a browser: on a narrow
+    # phone it ran past the screen edge. A run of dots may now be followed by a line break.
+    title = re.sub(r'(\.{3,})(?=[^\s.<])', r'\1<wbr>', fix_html(s.get('title', '')) or '')
+    p = {'html': title, 'tag': s.get('header_size') or 'h2'}
     lk = link_of(s.get('link'))
     if lk:
         p['lk'] = lk

@@ -389,7 +389,7 @@ textarea.ff{resize:vertical}
   main .e-w.m-cap figcaption{text-align:center;margin-top:10px}
   main .e-w.m-ibw .ib-img{display:block;width:100%!important;margin-left:0;margin-right:0}
   main .e-w.m-ibw .ib-img img{display:block;width:100%}
-  main .e-w.m-ci .ib-content{padding:0 var(--gc)}
+  main .e-w.m-ci .ib-content{padding:6px var(--gc) 0}
   /* running text: justified, long words may break at the line end so the gaps stay small */
   main .e-w.m-j .te,main .e-w.m-j .st-desc{text-align:justify;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:12 4 4;overflow-wrap:break-word}
   main .e-w.m-j .te :is(h1,h2,h3,h4,h5,h6,li,td,th){text-align:left;-webkit-hyphens:manual;hyphens:manual}
